@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PyViz Lab — Python Data Visualization Mastery</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;0,700;0,900;1,300;1,400&family=JetBrains+Mono:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:     #0A0C10;
+  --bg1:    #0E1118;
+  --bg2:    #141820;
+  --bg3:    #1A2030;
+  --bg4:    #202840;
+  --b:      rgba(255,255,255,0.06);
+  --bhi:    rgba(255,255,255,0.12);
+
+  --dash:   #38BDF8;
+  --dashg:  rgba(56,189,248,0.1);
+  --plotly: #34D399;
+  --plotlyg:rgba(52,211,153,0.1);
+  --mpl:    #F472B6;
+  --mplg:   rgba(244,114,182,0.1);
+  --sns:    #A78BFA;
+  --snsg:   rgba(167,139,250,0.1);
+  --fol:    #FB923C;
+  --folg:   rgba(251,146,60,0.1);
+  --lab:    #FBBF24;
+  --labg:   rgba(251,191,36,0.1);
+
+  --t0: #F1F5FE;
+  --t1: #9BAAC8;
+  --t2: #5A6880;
+  --t3: #2E3848;
+
+  --r: 12px;
+  --sh: 0 4px 32px rgba(0,0,0,0.5);
+  --sh-lg: 0 8px 64px rgba(0,0,0,0.7);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--bg);
+  color:var(--t0);
+  height:100vh;
+  overflow:hidden;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px;}
+
+/* ── LAYOUT ── */
+.shell{display:grid;grid-template-rows:58px 1fr;height:100vh;overflow:hidden;}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;background:var(--bg1);border-bottom:1px solid var(--b);
+  z-index:100;flex-shrink:0;
+}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-mark{
+  width:32px;height:32px;border-radius:8px;
+  background:linear-gradient(135deg,var(--dash),var(--plotly));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:#000;
+}
+.brand-name{font-family:'Fraunces',serif;font-size:20px;font-weight:900;letter-spacing:-0.5px;}
+.brand-tag{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t2);letter-spacing:2px;text-transform:uppercase;margin-left:2px;}
+.topbar-tabs{display:flex;gap:2px;}
+.tab{
+  display:flex;align-items:center;gap:6px;
+  padding:6px 14px;border-radius:6px;cursor:pointer;
+  font-size:12px;font-weight:600;color:var(--t2);
+  border:1px solid transparent;transition:all .15s;letter-spacing:0.3px;
+  white-space:nowrap;
+}
+.tab:hover{color:var(--t1);background:var(--bg2);}
+.tab.active{color:var(--t0);background:var(--bg3);border-color:var(--b);}
+.tab .dot{width:7px;height:7px;border-radius:50%;}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+.progress-pill{
+  display:flex;align-items:center;gap:8px;padding:5px 12px;
+  background:var(--bg2);border:1px solid var(--b);border-radius:20px;
+  font-size:11px;color:var(--t2);
+}
+.progress-bar-wrap{width:60px;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--dash),var(--plotly));border-radius:2px;transition:width .4s;}
+
+/* ── BODY ── */
+.body{display:grid;grid-template-columns:220px 1fr;overflow:hidden;}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  background:var(--bg1);border-right:1px solid var(--b);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.sb-scroll{flex:1;overflow-y:auto;padding:12px 10px;}
+.sb-section{margin-bottom:20px;}
+.sb-label{
+  font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);
+  padding:0 8px;margin-bottom:6px;display:block;
+}
+.lesson-btn{
+  display:flex;align-items:center;gap:9px;width:100%;
+  padding:8px 10px;border-radius:8px;border:1px solid transparent;
+  cursor:pointer;font-size:12px;font-weight:500;color:var(--t1);
+  transition:all .12s;margin-bottom:2px;background:transparent;text-align:left;
+}
+.lesson-btn:hover{background:var(--bg2);color:var(--t0);}
+.lesson-btn.active{background:var(--active-bg,var(--bg3));border-color:var(--active-border,var(--b));color:var(--active-color,var(--t0));}
+.lesson-icon{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;background:var(--bg3);}
+.lesson-btn.active .lesson-icon{background:var(--active-color,var(--t0));color:var(--bg);}
+.lesson-check{
+  width:14px;height:14px;border-radius:50%;border:1.5px solid var(--t3);
+  margin-left:auto;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:8px;
+  transition:all .2s;
+}
+.lesson-btn.done .lesson-check{background:var(--plotly);border-color:var(--plotly);color:#000;}
+.sb-progress{padding:12px;border-top:1px solid var(--b);}
+.sb-prog-label{font-size:11px;color:var(--t2);margin-bottom:6px;display:flex;justify-content:space-between;}
+.sb-prog-track{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+.sb-prog-fill{height:100%;background:linear-gradient(90deg,var(--dash),var(--plotly));border-radius:2px;transition:width .4s;}
+
+/* ── CONTENT ── */
+.content{display:flex;flex-direction:column;overflow:hidden;}
+.content-header{
+  padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;
+  background:var(--bg1);border-bottom:1px solid var(--b);flex-shrink:0;
+}
+.ch-left{display:flex;align-items:center;gap:12px;}
+.ch-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.ch-title{font-family:'Fraunces',serif;font-size:18px;font-weight:700;letter-spacing:-0.3px;}
+.ch-sub{font-size:11px;color:var(--t2);}
+.ch-actions{display:flex;gap:8px;}
+.hbtn{
+  padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;
+  border:1px solid var(--b);background:var(--bg2);color:var(--t1);transition:all .12s;
+}
+.hbtn:hover{border-color:var(--bhi);color:var(--t0);}
+.hbtn.accent{background:var(--accent-color,var(--dash));border-color:transparent;color:#000;}
+.hbtn.accent:hover{opacity:0.9;}
+.content-scroll{flex:1;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column;gap:20px;}
+
+/* ── LESSON PANELS ── */
+.lesson-panel{display:none;flex-direction:column;gap:20px;}
+.lesson-panel.active{display:flex;}
+
+/* ── INTRO CARD ── */
+.intro-card{
+  border-radius:var(--r);padding:28px 32px;position:relative;overflow:hidden;
+  border:1px solid var(--b);
+}
+.intro-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent-color,var(--dash)),transparent);
+}
+.intro-card-bg{
+  position:absolute;top:-60px;right:-60px;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,var(--accent-glow,var(--dashg)) 0%,transparent 70%);
+  pointer-events:none;
+}
+.intro-eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent-color,var(--dash));margin-bottom:10px;}
+.intro-title{font-family:'Fraunces',serif;font-size:32px;font-weight:900;letter-spacing:-0.5px;line-height:1.1;margin-bottom:12px;}
+.intro-title em{font-style:italic;color:var(--accent-color,var(--dash));}
+.intro-desc{font-size:14px;color:var(--t1);line-height:1.7;max-width:680px;margin-bottom:20px;}
+.intro-tags{display:flex;flex-wrap:wrap;gap:8px;}
+.tag{padding:4px 10px;border-radius:20px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;border:1px solid;background:rgba(255,255,255,0.03);}
+
+/* ── TWO COL ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+
+/* ── CARD ── */
+.card{
+  background:var(--bg1);border:1px solid var(--b);border-radius:var(--r);
+  overflow:hidden;
+}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 18px;border-bottom:1px solid var(--b);
+}
+.card-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.card-badge{
+  font-family:'JetBrains Mono',monospace;font-size:9px;padding:2px 7px;
+  border-radius:4px;font-weight:500;
+}
+.card-body{padding:18px;}
+
+/* ── CODE BLOCK ── */
+.code-block{
+  background:var(--bg);border:1px solid var(--b);border-radius:10px;overflow:hidden;
+}
+.code-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--b);
+}
+.code-lang{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t2);letter-spacing:1px;text-transform:uppercase;}
+.code-dots{display:flex;gap:5px;}
+.code-dot{width:10px;height:10px;border-radius:50%;}
+.code-copy{
+  font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t2);
+  background:none;border:1px solid var(--b);border-radius:4px;padding:3px 8px;cursor:pointer;
+  transition:all .15s;
+}
+.code-copy:hover{color:var(--t0);border-color:var(--bhi);}
+.code-copy.copied{color:var(--plotly);border-color:var(--plotly);}
+pre{padding:18px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.7;color:#94A3B8;}
+.kw{color:#F472B6;}
+.fn{color:#38BDF8;}
+.st{color:#34D399;}
+.cm{color:#4A5568;font-style:italic;}
+.nm{color:#FBBF24;}
+.cl{color:#A78BFA;}
+.op{color:#94A3B8;}
+.at{color:#FB923C;}
+
+/* ── CHART AREA ── */
+.chart-wrap{
+  position:relative;background:var(--bg1);border:1px solid var(--b);border-radius:var(--r);
+  overflow:hidden;
+}
+.chart-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;border-bottom:1px solid var(--b);
+}
+.chart-label{font-size:12px;font-weight:600;color:var(--t1);}
+.chart-inner{padding:12px;height:260px;position:relative;}
+.chart-inner canvas{width:100%!important;height:100%!important;}
+
+/* ── CONTROLS ── */
+.ctrl-panel{
+  background:var(--bg1);border:1px solid var(--b);border-radius:var(--r);padding:16px 18px;
+  display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;
+}
+.ctrl-group{display:flex;flex-direction:column;gap:5px;flex:1;min-width:140px;}
+.ctrl-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--t2);}
+.ctrl-select,.ctrl-range{
+  background:var(--bg2);border:1px solid var(--b);border-radius:6px;
+  padding:7px 10px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t0);
+  outline:none;appearance:none;cursor:pointer;transition:border-color .15s;width:100%;
+}
+.ctrl-select:focus,.ctrl-range:focus{border-color:var(--bhi);}
+.ctrl-range{padding:6px 0;-webkit-appearance:auto;cursor:pointer;}
+.ctrl-val{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t2);text-align:center;}
+.run-btn{
+  padding:8px 20px;border-radius:6px;background:var(--accent-color,var(--dash));
+  border:none;color:#000;font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;cursor:pointer;
+  transition:all .15s;white-space:nowrap;align-self:flex-end;flex-shrink:0;
+}
+.run-btn:hover{opacity:0.85;transform:translateY(-1px);}
+
+/* ── MAP ── */
+.map-wrap{
+  height:320px;border:1px solid var(--b);border-radius:var(--r);overflow:hidden;
+  position:relative;
+}
+.map-wrap .leaflet-container{border-radius:var(--r);}
+
+/* ── FEATURE GRID ── */
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.feature{
+  background:var(--bg2);border:1px solid var(--b);border-radius:9px;
+  padding:14px;transition:all .15s;cursor:default;
+}
+.feature:hover{border-color:var(--bhi);background:var(--bg3);}
+.feature-icon{font-size:20px;margin-bottom:8px;}
+.feature-title{font-size:12px;font-weight:700;margin-bottom:4px;}
+.feature-desc{font-size:11px;color:var(--t2);line-height:1.5;}
+
+/* ── CONCEPT CARDS ── */
+.concept-strip{display:flex;flex-direction:column;gap:8px;}
+.concept{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:12px 14px;background:var(--bg2);border:1px solid var(--b);border-radius:9px;
+  transition:background .12s;
+}
+.concept:hover{background:var(--bg3);}
+.concept-num{
+  font-family:'Fraunces',serif;font-size:22px;font-weight:900;color:var(--t3);
+  flex-shrink:0;line-height:1;margin-top:2px;
+}
+.concept-title{font-size:13px;font-weight:700;margin-bottom:3px;}
+.concept-text{font-size:12px;color:var(--t2);line-height:1.5;}
+
+/* ── PRACTICE ── */
+.quiz-card{
+  background:var(--bg1);border:1px solid var(--b);border-radius:var(--r);overflow:hidden;
+}
+.quiz-head{
+  padding:18px 22px;border-bottom:1px solid var(--b);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.quiz-q{font-family:'Fraunces',serif;font-size:16px;font-weight:700;line-height:1.4;}
+.quiz-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t2);}
+.quiz-body{padding:18px 22px;}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;}
+.opt{
+  padding:10px 14px;background:var(--bg2);border:1px solid var(--b);border-radius:8px;
+  cursor:pointer;font-size:12px;font-weight:500;color:var(--t1);
+  transition:all .15s;text-align:left;display:flex;align-items:center;gap:8px;
+}
+.opt:hover{border-color:var(--bhi);color:var(--t0);background:var(--bg3);}
+.opt.correct{background:rgba(52,211,153,0.1);border-color:var(--plotly);color:var(--plotly);}
+.opt.wrong{background:rgba(244,114,182,0.1);border-color:var(--mpl);color:var(--mpl);}
+.opt-letter{
+  width:20px;height:20px;border-radius:5px;background:var(--bg3);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;flex-shrink:0;
+}
+.feedback-bar{
+  padding:10px 14px;border-radius:8px;font-size:12px;display:none;
+  border:1px solid;line-height:1.5;
+}
+.feedback-bar.show{display:block;}
+.feedback-bar.ok{background:rgba(52,211,153,0.08);border-color:rgba(52,211,153,0.3);color:var(--plotly);}
+.feedback-bar.no{background:rgba(244,114,182,0.08);border-color:rgba(244,114,182,0.3);color:var(--mpl);}
+.quiz-footer{
+  padding:12px 22px;border-top:1px solid var(--b);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.quiz-score{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t2);}
+
+/* ── EDITOR ── */
+.editor-wrap{
+  background:var(--bg);border:1px solid var(--b);border-radius:10px;overflow:hidden;
+}
+.editor-bar{
+  display:flex;align-items:center;justify-content:space-between;padding:8px 14px;
+  background:var(--bg2);border-bottom:1px solid var(--b);
+}
+.editor-file{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t2);}
+.editor-textarea{
+  width:100%;padding:16px;background:transparent;border:none;
+  font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.7;color:#94A3B8;
+  outline:none;resize:vertical;min-height:160px;
+}
+.check-btn{
+  padding:8px 20px;border-radius:6px;border:none;background:var(--lab);
+  color:#000;font-weight:700;font-size:12px;cursor:pointer;transition:all .15s;
+}
+.check-btn:hover{opacity:0.85;}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:20px;right:20px;z-index:9999;
+  padding:11px 16px;border-radius:9px;font-size:12px;font-weight:500;
+  background:var(--bg2);border:1px solid var(--bhi);color:var(--t0);
+  box-shadow:var(--sh);display:none;align-items:center;gap:8px;
+  animation:slideUp .25s ease;max-width:300px;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.toast.show{display:flex;}
+
+/* ── DASH PREVIEW ── */
+.dash-preview{
+  background:var(--bg);border:1px solid var(--b);border-radius:10px;overflow:hidden;
+}
+.dp-bar{
+  display:flex;align-items:center;gap:8px;padding:10px 14px;
+  background:var(--bg2);border-bottom:1px solid var(--b);
+}
+.dp-circles{display:flex;gap:5px;}
+.dp-circle{width:10px;height:10px;border-radius:50%;}
+.dp-title{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t2);margin-left:4px;}
+.dp-body{padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.dp-widget{
+  background:var(--bg2);border:1px solid var(--b);border-radius:8px;padding:12px;
+}
+.dp-wlabel{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--t3);margin-bottom:8px;}
+.dp-wval{font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:var(--t0);}
+.dp-wsub{font-size:11px;color:var(--t2);margin-top:2px;}
+.dp-chart-ph{height:80px;display:flex;align-items:flex-end;gap:3px;padding:4px 0;}
+.dp-bar-item{flex:1;border-radius:3px 3px 0 0;opacity:0.7;}
+.dp-select{
+  width:100%;background:var(--bg3);border:1px solid var(--b);border-radius:6px;
+  padding:7px 10px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t1);
+  outline:none;
+}
+
+/* ── COMPONENT DEMO ── */
+.comp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.comp-item{
+  background:var(--bg2);border:1px solid var(--b);border-radius:9px;padding:14px;
+}
+.comp-name{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--t3);margin-bottom:8px;}
+.comp-demo{font-size:12px;color:var(--t1);}
+.comp-demo input,.comp-demo select{
+  background:var(--bg3);border:1px solid var(--b);border-radius:5px;
+  padding:5px 8px;font-size:11px;color:var(--t0);outline:none;
+  font-family:'JetBrains Mono',monospace;width:100%;margin-top:4px;
+}
+.comp-demo .slider-wrap{display:flex;align-items:center;gap:8px;margin-top:4px;}
+.comp-demo input[type=range]{flex:1;height:4px;accent-color:var(--dash);}
+.comp-demo .radio-row{display:flex;gap:10px;margin-top:4px;flex-wrap:wrap;}
+.comp-demo .radio-opt{
+  padding:4px 10px;border-radius:5px;border:1px solid var(--b);
+  font-size:11px;color:var(--t1);cursor:pointer;transition:all .12s;background:var(--bg3);
+}
+.comp-demo .radio-opt.sel{background:var(--dashg);border-color:var(--dash);color:var(--dash);}
+.comp-demo .checklist{display:flex;flex-direction:column;gap:4px;margin-top:4px;}
+.comp-demo .check-row{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t1);}
+.comp-demo .check-box{
+  width:14px;height:14px;border-radius:3px;border:1.5px solid var(--b);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:8px;
+  transition:all .12s;flex-shrink:0;background:var(--bg3);
+}
+.comp-demo .check-box.chk{background:var(--dash);border-color:var(--dash);color:#000;}
+
+/* ── STAT ROW ── */
+.stat-row{display:flex;gap:12px;}
+.stat{
+  flex:1;background:var(--bg2);border:1px solid var(--b);border-radius:9px;padding:14px;
+  position:relative;overflow:hidden;
+}
+.stat::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--accent-color,var(--dash));
+}
+.stat-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--t2);margin-bottom:6px;}
+.stat-val{font-family:'Fraunces',serif;font-size:24px;font-weight:900;line-height:1;}
+.stat-sub{font-size:11px;color:var(--t2);margin-top:4px;}
+
+/* per-module accent overrides */
+.module-dash .intro-card,.module-dash .stat{--accent-color:var(--dash);--accent-glow:var(--dashg);}
+.module-plotly .intro-card,.module-plotly .stat{--accent-color:var(--plotly);--accent-glow:var(--plotlyg);}
+.module-matplotlib .intro-card,.module-matplotlib .stat{--accent-color:var(--mpl);--accent-glow:var(--mplg);}
+.module-seaborn .intro-card,.module-seaborn .stat{--accent-color:var(--sns);--accent-glow:var(--snsg);}
+.module-folium .intro-card,.module-folium .stat{--accent-color:var(--fol);--accent-glow:var(--folg);}
+.module-practice .intro-card,.module-practice .stat{--accent-color:var(--lab);--accent-glow:var(--labg);}
+
+/* Content header per module */
+.module-dash .ch-icon{background:var(--dashg);}
+.module-plotly .ch-icon{background:var(--plotlyg);}
+.module-matplotlib .ch-icon{background:var(--mplg);}
+.module-seaborn .ch-icon{background:var(--snsg);}
+.module-folium .ch-icon{background:var(--folg);}
+.module-practice .ch-icon{background:var(--labg);}
+
+/* Lesson btn active colors per module */
+.module-dash .lesson-btn.active{--active-bg:var(--dashg);--active-border:rgba(56,189,248,.25);--active-color:var(--dash);}
+.module-plotly .lesson-btn.active{--active-bg:var(--plotlyg);--active-border:rgba(52,211,153,.25);--active-color:var(--plotly);}
+.module-matplotlib .lesson-btn.active{--active-bg:var(--mplg);--active-border:rgba(244,114,182,.25);--active-color:var(--mpl);}
+.module-seaborn .lesson-btn.active{--active-bg:var(--snsg);--active-border:rgba(167,139,250,.25);--active-color:var(--sns);}
+.module-folium .lesson-btn.active{--active-bg:var(--folg);--active-border:rgba(251,146,60,.25);--active-color:var(--fol);}
+.module-practice .lesson-btn.active{--active-bg:var(--labg);--active-border:rgba(251,191,36,.25);--active-color:var(--lab);}
+
+.run-btn{background:var(--run-accent,var(--dash));}
+.module-plotly .run-btn{--run-accent:var(--plotly);}
+.module-matplotlib .run-btn{--run-accent:var(--mpl);}
+.module-seaborn .run-btn{--run-accent:var(--sns);}
+.module-folium .run-btn{--run-accent:var(--fol);}
+.module-practice .run-btn{--run-accent:var(--lab);}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">Py</div>
+    <div>
+      <div class="brand-name">PyViz<span style="color:var(--t2);font-weight:300;">Lab</span></div>
+    </div>
+    <div class="brand-tag">// Data Visualization Mastery</div>
+  </div>
+  <div class="topbar-tabs" id="topTabs">
+    <div class="tab active" data-m="dash" onclick="setModule('dash')"><div class="dot" style="background:var(--dash)"></div>Dash</div>
+    <div class="tab" data-m="plotly" onclick="setModule('plotly')"><div class="dot" style="background:var(--plotly)"></div>Plotly</div>
+    <div class="tab" data-m="matplotlib" onclick="setModule('matplotlib')"><div class="dot" style="background:var(--mpl)"></div>Matplotlib</div>
+    <div class="tab" data-m="seaborn" onclick="setModule('seaborn')"><div class="dot" style="background:var(--sns)"></div>Seaborn</div>
+    <div class="tab" data-m="folium" onclick="setModule('folium')"><div class="dot" style="background:var(--fol)"></div>Folium</div>
+    <div class="tab" data-m="practice" onclick="setModule('practice')"><div class="dot" style="background:var(--lab)"></div>Practice Labs</div>
+  </div>
+  <div class="topbar-right">
+    <div class="progress-pill">
+      <span id="progText">0 / 14 complete</span>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="topProgBar" style="width:0%"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="body" id="appBody">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-scroll" id="sbScroll">
+
+    <div class="sb-section" id="sb-dash">
+      <span class="sb-label">Dash Framework</span>
+      <button class="lesson-btn active" data-mod="dash" data-lesson="d1" onclick="setLesson('d1',this)">
+        <div class="lesson-icon">📐</div>App Structure
+        <div class="lesson-check" id="chk-d1"></div>
+      </button>
+      <button class="lesson-btn" data-mod="dash" data-lesson="d2" onclick="setLesson('d2',this)">
+        <div class="lesson-icon">🧩</div>Components
+        <div class="lesson-check" id="chk-d2"></div>
+      </button>
+      <button class="lesson-btn" data-mod="dash" data-lesson="d3" onclick="setLesson('d3',this)">
+        <div class="lesson-icon">🔄</div>Callbacks
+        <div class="lesson-check" id="chk-d3"></div>
+      </button>
+    </div>
+
+    <div class="sb-section" id="sb-plotly" style="display:none">
+      <span class="sb-label">Plotly Express</span>
+      <button class="lesson-btn" data-mod="plotly" data-lesson="p1" onclick="setLesson('p1',this)">
+        <div class="lesson-icon">📊</div>Chart Types
+        <div class="lesson-check" id="chk-p1"></div>
+      </button>
+      <button class="lesson-btn" data-mod="plotly" data-lesson="p2" onclick="setLesson('p2',this)">
+        <div class="lesson-icon">🎮</div>Interactive Charts
+        <div class="lesson-check" id="chk-p2"></div>
+      </button>
+    </div>
+
+    <div class="sb-section" id="sb-matplotlib" style="display:none">
+      <span class="sb-label">Matplotlib</span>
+      <button class="lesson-btn" data-mod="matplotlib" data-lesson="m1" onclick="setLesson('m1',this)">
+        <div class="lesson-icon">📈</div>Basic Plots
+        <div class="lesson-check" id="chk-m1"></div>
+      </button>
+      <button class="lesson-btn" data-mod="matplotlib" data-lesson="m2" onclick="setLesson('m2',this)">
+        <div class="lesson-icon">▦</div>Subplots
+        <div class="lesson-check" id="chk-m2"></div>
+      </button>
+    </div>
+
+    <div class="sb-section" id="sb-seaborn" style="display:none">
+      <span class="sb-label">Seaborn</span>
+      <button class="lesson-btn" data-mod="seaborn" data-lesson="s1" onclick="setLesson('s1',this)">
+        <div class="lesson-icon">📉</div>Distribution Plots
+        <div class="lesson-check" id="chk-s1"></div>
+      </button>
+      <button class="lesson-btn" data-mod="seaborn" data-lesson="s2" onclick="setLesson('s2',this)">
+        <div class="lesson-icon">🗂</div>Categorical Plots
+        <div class="lesson-check" id="chk-s2"></div>
+      </button>
+      <button class="lesson-btn" data-mod="seaborn" data-lesson="s3" onclick="setLesson('s3',this)">
+        <div class="lesson-icon">📐</div>Regression Plots
+        <div class="lesson-check" id="chk-s3"></div>
+      </button>
+    </div>
+
+    <div class="sb-section" id="sb-folium" style="display:none">
+      <span class="sb-label">Folium Maps</span>
+      <button class="lesson-btn" data-mod="folium" data-lesson="f1" onclick="setLesson('f1',this)">
+        <div class="lesson-icon">🗺</div>Basic Maps
+        <div class="lesson-check" id="chk-f1"></div>
+      </button>
+      <button class="lesson-btn" data-mod="folium" data-lesson="f2" onclick="setLesson('f2',this)">
+        <div class="lesson-icon">📍</div>Markers & Popups
+        <div class="lesson-check" id="chk-f2"></div>
+      </button>
+    </div>
+
+    <div class="sb-section" id="sb-practice" style="display:none">
+      <span class="sb-label">Practice Labs</span>
+      <button class="lesson-btn" data-mod="practice" data-lesson="q1" onclick="setLesson('q1',this)">
+        <div class="lesson-icon">🎯</div>Quiz: Dash &amp; Plotly
+        <div class="lesson-check" id="chk-q1"></div>
+      </button>
+      <button class="lesson-btn" data-mod="practice" data-lesson="q2" onclick="setLesson('q2',this)">
+        <div class="lesson-icon">🔬</div>Lab: Delay Dashboard
+        <div class="lesson-check" id="chk-q2"></div>
+      </button>
+    </div>
+
+  </div>
+  <div class="sb-progress">
+    <div class="sb-prog-label"><span>Progress</span><span id="sbProgText">0%</span></div>
+    <div class="sb-prog-track"><div class="sb-prog-fill" id="sbProgFill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content" id="mainContent">
+
+  <div class="content-header">
+    <div class="ch-left">
+      <div class="ch-icon" id="chIcon">📐</div>
+      <div>
+        <div class="ch-title" id="chTitle">Dash App Structure</div>
+        <div class="ch-sub" id="chSub">Module 1 · Dash Framework</div>
+      </div>
+    </div>
+    <div class="ch-actions">
+      <button class="hbtn" onclick="markDone()">✓ Mark Done</button>
+      <button class="hbtn accent" id="nextBtn" onclick="nextLesson()">Next →</button>
+    </div>
+  </div>
+
+  <div class="content-scroll" id="contentScroll">
+
+    <!-- ═══ DASH: App Structure ═══ -->
+    <div class="lesson-panel active module-dash" id="lp-d1">
+      <div class="intro-card" style="background:var(--bg1);">
+        <div class="intro-card-bg"></div>
+        <div class="intro-eyebrow">Module 01 — Dash Framework</div>
+        <div class="intro-title">Building <em>interactive</em><br>web apps with Dash</div>
+        <div class="intro-desc">Dash is a Python framework that lets you build data-driven, reactive web applications without writing any JavaScript. It combines Flask, Plotly, and React under the hood.</div>
+        <div class="intro-tags">
+          <span class="tag" style="color:var(--dash);border-color:rgba(56,189,248,.3)">pip install dash</span>
+          <span class="tag" style="color:var(--t2);border-color:var(--b)">Flask backend</span>
+          <span class="tag" style="color:var(--t2);border-color:var(--b)">React frontend</span>
+          <span class="tag" style="color:var(--t2);border-color:var(--b)">Plotly graphs</span>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat"><div class="stat-label">Release</div><div class="stat-val" style="color:var(--dash)">2017</div><div class="stat-sub">by Plotly Inc.</div></div>
+        <div class="stat"><div class="stat-label">GitHub Stars</div><div class="stat-val" style="color:var(--dash)">21k+</div><div class="stat-sub">Open source</div></div>
+        <div class="stat"><div class="stat-label">Components</div><div class="stat-val" style="color:var(--dash)">100+</div><div class="stat-sub">Built-in + community</div></div>
+        <div class="stat"><div class="stat-label">Languages</div><div class="stat-val" style="color:var(--dash)">3</div><div class="stat-sub">Python, R, Julia</div></div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="dash-preview">
+            <div class="dp-bar">
+              <div class="dp-circles"><div class="dp-circle" style="background:#FF5F57"></div><div class="dp-circle" style="background:#FEBC2E"></div><div class="dp-circle" style="background:#28C840"></div></div>
+              <div class="dp-title">✈ Flight Delay Dashboard — localhost:8050</div>
+            </div>
+            <div class="dp-body" style="grid-template-columns:1fr 1fr 1fr;padding:12px;gap:8px;">
+              <div class="dp-widget">
+                <div class="dp-wlabel">Report Type</div>
+                <select class="dp-select"><option>Yearly Statistics</option><option>Recession Period</option></select>
+              </div>
+              <div class="dp-widget">
+                <div class="dp-wlabel">Select Year</div>
+                <select class="dp-select"><option>2019</option><option>2018</option><option>2017</option></select>
+              </div>
+              <div class="dp-widget">
+                <div class="dp-wlabel">Airline</div>
+                <select class="dp-select"><option>All Airlines</option><option>American</option></select>
+              </div>
+              <div class="dp-widget" style="grid-column:1/-1">
+                <div class="dp-wlabel">Average Monthly Arrival Delay</div>
+                <div class="dp-chart-ph" id="dashPreviewChart"></div>
+              </div>
+              <div class="dp-widget"><div class="dp-wlabel">Carrier Delay</div><div class="dp-wval" style="color:var(--dash)">14.2 min</div><div class="dp-wsub">avg per flight</div></div>
+              <div class="dp-widget"><div class="dp-wlabel">Weather Delay</div><div class="dp-wval" style="color:var(--plotly)">6.8 min</div><div class="dp-wsub">avg per flight</div></div>
+              <div class="dp-widget"><div class="dp-wlabel">NAS Delay</div><div class="dp-wval" style="color:var(--mpl)">9.1 min</div><div class="dp-wsub">avg per flight</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="concept-strip">
+          <div class="concept"><div class="concept-num">1</div><div><div class="concept-title">app = dash.Dash(__name__)</div><div class="concept-text">Initializes the Flask + React server. The <code>__name__</code> helps Dash locate static assets.</div></div></div>
+          <div class="concept"><div class="concept-num">2</div><div><div class="concept-title">app.layout = html.Div([...])</div><div class="concept-text">Defines the full page DOM tree using Python. html.* mirrors HTML tags, dcc.* adds interactive components.</div></div></div>
+          <div class="concept"><div class="concept-num">3</div><div><div class="concept-title">@app.callback(...)</div><div class="concept-text">Reactive decorator that wires Input components to Output components. Python replaces JavaScript.</div></div></div>
+          <div class="concept"><div class="concept-num">4</div><div><div class="concept-title">app.run_server(debug=True)</div><div class="concept-text">Starts the development server with hot reloading. Change to <code>debug=False</code> for production.</div></div></div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div style="display:flex;align-items:center;gap:8px;"><div class="code-dots"><div class="code-dot" style="background:#FF5F57"></div><div class="code-dot" style="background:#FEBC2E"></div><div class="code-dot" style="background:#28C840"></div></div><span class="code-lang">Python · app.py</span></div>
+          <button class="code-copy" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="kw">import</span> dash
+<span class="kw">from</span> dash <span class="kw">import</span> dcc, html
+<span class="kw">from</span> dash.dependencies <span class="kw">import</span> Input, Output
+<span class="kw">import</span> plotly.express <span class="kw">as</span> px
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="cm"># ─── Initialize ────────────────────────────────────────────────</span>
+app = dash.<span class="fn">Dash</span>(__name__)
+
+<span class="cm"># ─── Load Data ─────────────────────────────────────────────────</span>
+df = pd.<span class="fn">read_csv</span>(<span class="st">'airline_data.csv'</span>)
+
+<span class="cm"># ─── Layout ────────────────────────────────────────────────────</span>
+app.layout = html.<span class="cl">Div</span>([
+    html.<span class="cl">H1</span>(<span class="st">'Flight Delay Time Statistics Dashboard'</span>,
+           style={<span class="st">'textAlign'</span>: <span class="st">'center'</span>, <span class="st">'color'</span>: <span class="st">'#2c3e50'</span>}),
+
+    html.<span class="cl">Div</span>([
+        dcc.<span class="cl">Dropdown</span>(
+            id=<span class="st">'input-type'</span>,
+            options=[
+                {<span class="st">'label'</span>: <span class="st">'Yearly Statistics'</span>,     <span class="st">'value'</span>: <span class="st">'Yearly Statistics'</span>},
+                {<span class="st">'label'</span>: <span class="st">'Recession Period'</span>,     <span class="st">'value'</span>: <span class="st">'Recession Period'</span>},
+            ],
+            value=<span class="st">'Yearly Statistics'</span>,
+        ),
+        dcc.<span class="cl">Dropdown</span>(
+            id=<span class="st">'input-year'</span>,
+            options=[{<span class="st">'label'</span>: i, <span class="st">'value'</span>: i} <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1980</span>, <span class="nm">2024</span>)],
+            value=<span class="nm">2010</span>,
+        ),
+    ], style={<span class="st">'display'</span>: <span class="st">'flex'</span>, <span class="st">'gap'</span>: <span class="st">'20px'</span>, <span class="st">'margin'</span>: <span class="st">'20px'</span>}),
+
+    html.<span class="cl">Div</span>(id=<span class="st">'output-container'</span>)
+])
+
+<span class="cm"># ─── Callback ──────────────────────────────────────────────────</span>
+<span class="at">@app.callback</span>(
+    <span class="fn">Output</span>(<span class="st">'output-container'</span>, <span class="st">'children'</span>),
+    [<span class="fn">Input</span>(<span class="st">'input-type'</span>, <span class="st">'value'</span>),
+     <span class="fn">Input</span>(<span class="st">'input-year'</span>, <span class="st">'value'</span>)]
+)
+<span class="kw">def</span> <span class="fn">update_output</span>(report_type, year):
+    <span class="kw">if</span> report_type == <span class="st">'Yearly Statistics'</span>:
+        <span class="kw">return</span> <span class="fn">create_yearly_charts</span>(year)
+    <span class="kw">return</span> <span class="fn">create_recession_charts</span>()
+
+<span class="kw">if</span> __name__ == <span class="st">'__main__'</span>:
+    app.<span class="fn">run_server</span>(debug=<span class="kw">True</span>)</code></pre>
+      </div>
+    </div>
+
+    <!-- ═══ DASH: Components ═══ -->
+    <div class="lesson-panel module-dash" id="lp-d2">
+      <div class="intro-card" style="background:var(--bg1);">
+        <div class="intro-card-bg"></div>
+        <div class="intro-eyebrow">Module 01 — Lesson 2</div>
+        <div class="intro-title">Dash Core <em>Components</em><br>& HTML elements</div>
+        <div class="intro-desc">dcc (Dash Core Components) and html provide building blocks for your UI. Try interacting with the live demos below — each one shows the real component behavior.</div>
+      </div>
+      <div class="comp-grid" id="compGrid">
+        <div class="comp-item"><div class="comp-name">dcc.Dropdown</div><div class="comp-demo"><div>Select a chart type:</div><select style="background:var(--bg3);border:1px solid var(--b);border-radius:5px;padding:6px 8px;font-size:11px;color:var(--t0);outline:none;width:100%;margin-top:4px;font-family:'JetBrains Mono',monospace;"><option>Line Chart</option><option>Bar Chart</option><option>Scatter Plot</option><option>Pie Chart</option></select></div></div>
+        <div class="comp-item"><div class="comp-name">dcc.Slider</div><div class="comp-demo"><div>Select year:</div><div class="slider-wrap"><input type="range" min="2000" max="2024" value="2019" oninput="this.nextElementSibling.textContent=this.value" style="flex:1;accent-color:var(--dash)"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dash);width:30px;text-align:right;">2019</span></div></div></div>
+        <div class="comp-item"><div class="comp-name">dcc.RadioItems</div><div class="comp-demo"><div>Report type:</div><div class="radio-row"><div class="radio-opt sel" onclick="toggleRadio(this)">Yearly</div><div class="radio-opt" onclick="toggleRadio(this)">Recession</div><div class="radio-opt" onclick="toggleRadio(this)">Monthly</div></div></div></div>
+        <div class="comp-item"><div class="comp-name">dcc.Checklist</div><div class="comp-demo"><div>Delay types:</div><div class="checklist"><div class="check-row"><div class="check-box chk" onclick="toggleCheck(this)">✓</div>Carrier Delay</div><div class="check-row"><div class="check-box chk" onclick="toggleCheck(this)">✓</div>Weather Delay</div><div class="check-row"><div class="check-box" onclick="toggleCheck(this)"></div>NAS Delay</div></div></div></div>
+        <div class="comp-item"><div class="comp-name">dcc.DatePickerRange</div><div class="comp-demo"><div>Date range:</div><div style="display:flex;gap:6px;margin-top:4px;"><input type="date" value="2019-01-01" style="background:var(--bg3);border:1px solid var(--b);border-radius:5px;padding:5px 8px;font-size:11px;color:var(--t0);outline:none;font-family:'JetBrains Mono',monospace;flex:1;"><input type="date" value="2019-12-31" style="background:var(--bg3);border:1px solid var(--b);border-radius:5px;padding:5px 8px;font-size:11px;color:var(--t0);outline:none;font-family:'JetBrains Mono',monospace;flex:1;"></div></div></div>
+        <div class="comp-item"><div class="comp-name">dcc.Input</div><div class="comp-demo"><div>Enter airline code:</div><input type="text" placeholder="e.g. AA, DL, UA..." style="background:var(--bg3);border:1px solid var(--b);border-radius:5px;padding:6px 8px;font-size:11px;color:var(--t0);outline:none;width:100%;margin-top:4px;font-family:'JetBrains Mono',monospace;"></div></div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-bar"><div style="display:flex;align-items:center;gap:8px;"><div class="code-dots"><div class="code-dot" style="background:#FF5F57"></div><div class="code-dot" style="background:#FEBC2E"></div><div class="code-dot" style="background:#28C840"></div></div><span class="code-lang">Python · components.py</span></div><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">from</span> dash <span class="kw">import</span> dcc, html
+
+<span class="cm"># Dropdown ─────────────────────────────────────────────────────</span>
+dcc.<span class="cl">Dropdown</span>(id=<span class="st">'airline-select'</span>,
+    options=[{<span class="st">'label'</span>: name, <span class="st">'value'</span>: code}
+             <span class="kw">for</span> name, code <span class="kw">in</span> AIRLINE_CODES.items()],
+    multi=<span class="kw">True</span>, placeholder=<span class="st">'Select airlines...'</span>)
+
+<span class="cm"># RangeSlider ──────────────────────────────────────────────────</span>
+dcc.<span class="cl">RangeSlider</span>(id=<span class="st">'year-range'</span>,
+    min=<span class="nm">2010</span>, max=<span class="nm">2023</span>, step=<span class="nm">1</span>, value=[<span class="nm">2015</span>, <span class="nm">2020</span>],
+    marks={i: <span class="fn">str</span>(i) <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">2010</span>, <span class="nm">2024</span>, <span class="nm">2</span>)})
+
+<span class="cm"># RadioItems ───────────────────────────────────────────────────</span>
+dcc.<span class="cl">RadioItems</span>(id=<span class="st">'chart-type'</span>,
+    options=[{<span class="st">'label'</span>: t, <span class="st">'value'</span>: t}
+             <span class="kw">for</span> t <span class="kw">in</span> [<span class="st">'Bar'</span>, <span class="st">'Line'</span>, <span class="st">'Scatter'</span>]],
+    value=<span class="st">'Line'</span>, inline=<span class="kw">True</span>)
+
+<span class="cm"># Graph ────────────────────────────────────────────────────────</span>
+dcc.<span class="cl">Graph</span>(id=<span class="st">'main-chart'</span>,
+    style={<span class="st">'height'</span>: <span class="st">'400px'</span>},
+    config={<span class="st">'displayModeBar'</span>: <span class="kw">False</span>})</code></pre>
+      </div>
+    </div>
+
+    <!-- ═══ DASH: Callbacks ═══ -->
+    <div class="lesson-panel module-dash" id="lp-d3">
+      <div class="intro-card" style="background:var(--bg1);">
+        <div class="intro-card-bg"></div>
+        <div class="intro-eyebrow">Module 01 — Lesson 3</div>
+        <div class="intro-title">Reactive <em>Callbacks</em>:<br>wiring everything together</div>
+        <div class="intro-desc">Callbacks are the heart of Dash. They define reactive data flows — when an Input changes, Dash automatically calls your function and updates the Output. No page reload needed.</div>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature"><div class="feature-icon">⚡</div><div class="feature-title">Single Input → Output</div><div class="feature-desc">One control updates one chart. The simplest pattern.</div></div>
+        <div class="feature"><div class="feature-icon">🔀</div><div class="feature-title">Multiple Inputs</div><div class="feature-desc">Several controls combine to update one Output. Use a list of Input() decorators.</div></div>
+        <div class="feature"><div class="feature-icon">🌊</div><div class="feature-title">Multiple Outputs</div><div class="feature-desc">One callback returns values for several Output targets simultaneously.</div></div>
+        <div class="feature"><div class="feature-icon">🔗</div><div class="feature-title">Chained Callbacks</div><div class="feature-desc">Output of one callback becomes Input of another. Enables dynamic dropdowns.</div></div>
+        <div class="feature"><div class="feature-icon">💾</div><div class="feature-title">State vs Input</div><div class="feature-desc">State reads a value without triggering the callback. Useful for forms.</div></div>
+        <div class="feature"><div class="feature-icon">🚀</div><div class="feature-title">Pattern Matching</div><div class="feature-desc">ALL, MATCH, and ALLSMALLER enable callbacks on dynamic component IDs.</div></div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-bar"><div style="display:flex;align-items:center;gap:8px;"><div class="code-dots"><div class="code-dot" style="background:#FF5F57"></div><div class="code-dot" style="background:#FEBC2E"></div><div class="code-dot" style="background:#28C840"></div></div><span class="code-lang">Python · callbacks.py</span></div><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">from</span> dash.dependencies <span class="kw">import</span> Input, Output, State
+
+<span class="cm"># ── Pattern 1: Multiple Outputs ────────────────────────────────</span>
+<span class="at">@app.callback</span>(
+    [<span class="fn">Output</span>(<span class="st">'carrier-chart'</span>, <span class="st">'figure'</span>),
+     <span class="fn">Output</span>(<span class="st">'weather-chart'</span>, <span class="st">'figure'</span>),
+     <span class="fn">Output</span>(<span class="st">'nas-chart'</span>,     <span class="st">'figure'</span>),
+     <span class="fn">Output</span>(<span class="st">'security-chart'</span>,<span class="st">'figure'</span>),
+     <span class="fn">Output</span>(<span class="st">'late-ac-chart'</span>, <span class="st">'figure'</span>)],
+    [<span class="fn">Input</span>(<span class="st">'year-input'</span>, <span class="st">'value'</span>)]
+)
+<span class="kw">def</span> <span class="fn">update_all_delay_charts</span>(selected_year):
+    filtered = df[df[<span class="st">'Year'</span>] == selected_year]
+
+    carrier_fig  = px.<span class="fn">line</span>(filtered, x=<span class="st">'Month'</span>, y=<span class="st">'CarrierDelay'</span>,
+                             title=<span class="st">f'Carrier Delay — {selected_year}'</span>)
+    weather_fig  = px.<span class="fn">line</span>(filtered, x=<span class="st">'Month'</span>, y=<span class="st">'WeatherDelay'</span>,
+                             title=<span class="st">f'Weather Delay — {selected_year}'</span>)
+    nas_fig      = px.<span class="fn">bar</span>(filtered,  x=<span class="st">'Month'</span>, y=<span class="st">'NASDelay'</span>)
+    security_fig = px.<span class="fn">bar</span>(filtered,  x=<span class="st">'Month'</span>, y=<span class="st">'SecurityDelay'</span>)
+    late_ac_fig  = px.<span class="fn">line</span>(filtered, x=<span class="st">'Month'</span>, y=<span class="st">'LateAircraftDelay'</span>)
+
+    <span class="kw">return</span> carrier_fig, weather_fig, nas_fig, security_fig, late_ac_fig
+
+<span class="cm"># ── Pattern 2: Chained Callbacks ───────────────────────────────</span>
+<span class="at">@app.callback</span>(
+    <span class="fn">Output</span>(<span class="st">'airline-dropdown'</span>, <span class="st">'options'</span>),
+    <span class="fn">Input</span>(<span class="st">'year-dropdown'</span>,    <span class="st">'value'</span>)
+)
+<span class="kw">def</span> <span class="fn">update_airline_options</span>(selected_year):
+    <span class="cm"># Dynamic options based on year selection</span>
+    airlines = df[df[<span class="st">'Year'</span>] == selected_year][<span class="st">'Airline'</span>].<span class="fn">unique</span>()
+    <span class="kw">return</span> [{<span class="st">'label'</span>: a, <span class="st">'value'</span>: a} <span class="kw">for</span> a <span class="kw">in</span> airlines]</code></pre>
+      </div>
+    </div>
+
+    <!-- ═══ PLOTLY: Chart Types ═══ -->
+    <div class="lesson-panel module-plotly" id="lp-p1">
+      <div class="intro-card" style="background:var(--bg1);">
+        <div class="intro-card-bg" style="background:radial-gradient(circle,var(--plotlyg) 0%,transparent 70%)"></div>
+        <div class="intro-eyebrow">Module 02 — Plotly Express</div>
+        <div class="intro-title">One-line <em>charts</em><br>with Plotly Express</div>
+        <div class="intro-desc">Plotly Express (px) provides a high-level API for creating interactive charts with minimal code. Each chart type supports hover, zoom, pan, and export out of the box.</div>
+      </div>
+
+      <div class="ctrl-panel">
+        <div class="ctrl-group">
+          <span class="ctrl-label">Chart Type</span>
+          <select class="ctrl-select" id="pxChartType" onchange="updatePlotlyChart()">
+            <option value="line">Line Chart</option>
+            <option value="bar">Bar Chart</option>
+            <option value="scatter">Scatter Plot</option>
+            <option value="pie">Pie / Donut</option>
+            <option value="histogram">Histogram</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">Dataset</span>
+          <select class="ctrl-select" id="pxDataset" onchange="updatePlotlyChart()">
+            <option value="airline">Airline Delays</option>
+            <option value="auto">Automobile Sales</option>
+            <option value="revenue">Revenue Data</option>
+          </select>
+        </div>
+        <button class="run-btn" onclick="updatePlotlyChart()">▶ Render Chart</button>
+      </div>
+
+      <div class="chart-wrap">
+        <div class="chart-topbar">
+          <span class="chart-label" id="pxChartLabel">Monthly Average Airline Delays — Line Chart</span>
+          <span class="card-badge" style="background:var(--plotlyg);color:var(--plotly);">LIVE</span>
+        </div>
+        <div class="chart-inner"><canvas id="pxChart"></canvas></div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-bar"><div style="display:flex;align-items:center;gap:8px;"><div class="code-dots"><div class="code-dot" style="background:#FF5F57"></div><div class="code-dot" style="background:#FEBC2E"></div><div class="code-dot" style="background:#28C840"></div></div><span class="code-lang">Python · plotly_charts.py</span></div><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">import</span> plotly.express <span class="kw">as</span> px
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.<span class="fn">read_csv</span>(<span class="st">'airline_data.csv'</span>)
+
+<span class="cm"># Line chart ───────────────────────────────────────────────────</span>
+fig = px.<span class="fn">line</span>(df.<span class="fn">groupby</span>(<span class="st">'Month'</span>)[<span class="st">'ArrDelay'</span>].<span class="fn">mean</span>().<span class="fn">reset_index</span>(),
+    x=<span class="st">'Month'</span>, y=<span class="st">'ArrDelay'</span>,
+    title=<span class="st">'Monthly Avg Arrival Delay'</span>,
+    color_discrete_sequence=px.colors.qualitative.<span class="cl">Plotly</span>)
+fig.<span class="fn">update_layout</span>(hovermode=<span class="st">'x unified'</span>, template=<span class="st">'plotly_dark'</span>)
+
+<span class="cm"># Bar chart ────────────────────────────────────────────────────</span>
+fig2 = px.<span class="fn">bar</span>(df.<span class="fn">groupby</span>(<span class="st">'Airline'</span>)[<span class="st">'ArrDelay'</span>].<span class="fn">mean</span>().<span class="fn">reset_index</span>(),
+    x=<span class="st">'Airline'</span>, y=<span class="st">'ArrDelay'</span>,
+    color=<span class="st">'ArrDelay'</span>, color_continuous_scale=<span class="st">'blues'</span>,
+    title=<span class="st">'Average Delay by Carrier'</span>)
+
+<span class="cm"># Scatter ──────────────────────────────────────────────────────</span>
+fig3 = px.<span class="fn">scatter</span>(df, x=<span class="st">'DepDelay'</span>, y=<span class="st">'ArrDelay'</span>,
+    color=<span class="st">'Airline'</span>, size=<span class="st">'Distance'</span>,
+    hover_data=[<span class="st">'Origin'</span>, <span class="st">'Dest'</span>],
+    title=<span class="st">'Departure vs Arrival Delay'</span>)</code></pre>
+      </div>
+    </div>
+
+    <!-- ═══ PLOTLY: Interactive ═══ -->
+    <div class="lesson-panel module-plotly" id="lp-p2">
+      <div class="intro-card" style="background:var(--bg1);">
+        <div class="intro-card-bg" style="background:radial-gradient(circle,var(--plotlyg) 0%,transparent 70%)"></div>
+        <div class="intro-eyebrow">Module 02 — Lesson 2</div>
+        <div class="intro-title">Advanced <em>Interactivity</em><br>& Graph Objects</div>
+        <div class="intro-desc">Go beyond px with go.Figure for full control. Add custom hover templates, annotations, shapes, and multi-axis layouts for production-grade charts.</div>
+      </div>
+      <div class="feature-grid">
+        <div class="feature"><div class="feature-icon">🖱</div><div class="feature-title">Hover Templates</div><div class="feature-desc">Custom HTML templates for rich hover tooltips with <code>hovertemplate=</code></div></div>
+        <div class="feature"><div class="feature-icon">📐</div><div class="feature-title">Annotations</div><div class="feature-desc">Add text, arrows, and shapes to highlight key data points.</div></div>
+        <div class="feature"><div class="feature-icon">📊</div><div class="feature-title">Dual Y-Axis</div><div class="feature-desc">Layer different scales with <code>secondary_y=True</code> in make_subplots.</div></div>
+        <div class="feature"><div class="feature-icon">🎨</div><div class="feature-title">Color Scales</div><div class="feature-desc">Built-in Viridis, Plasma, Blues, and custom hex color sequences.</div></div>
+        <div class="feature"><div class="feature-icon">📱</div><div class="feature-title">Responsive Layout</div><div class="feature-desc"><code>autosize=True</code> with <code>responsive=True</code> in Dash Graph config.</div></div>
+        <div class="feature"><div class="feature-icon">💾</div><div class="feature-title">Export</div><div class="feature-desc">Export PNG, SVG, or interactive HTML with <code>fig.write_html()</code></div></div>
+      </div>
+      <div class="code-block">
+        <div class="code-bar"><div style="display:flex;align-items:center;gap:8px;"><div class="code-dots"><div class="code-dot" style="background:#FF5F57"></div><div class="code-dot" style="background:#FEBC2E"></div><div class="code-dot" style="background:#28C840"></div></div><span class="code-lang">Python · advanced_plotly.py</span></div><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">import</span> plotly.graph_objects <span class="kw">as</span> go
+<span class="kw">from</span> plotly.subplots <span class="kw">import</span> make_subplots
+
+fig = <span class="fn">make_subplots</span>(specs=[[{<span class="st">"secondary_y"</span>: <span class="kw">True</span>}]])
+
+fig.<span class="fn">add_trace</span>(go.<span class="cl">Bar</span>(
+    x=months, y=passengers,
+    name=<span class="st">"Passengers (M)"</span>,
+    marker_color=<span class="st">'#38BDF8'</span>,
+    hovertemplate=<span class="st">"Month: %{x}&lt;br&gt;Passengers: %{y:.1f}M&lt;extra&gt;&lt;/extra&gt;"</span>
+))
+
+fig.<span class="fn">add_trace</span>(go.<span class="cl">Scatter</span>(
+    x=months, y=delays,
+    name=<span class="st">"Avg Delay (min)"</span>, mode=<span class="st">"lines+markers"</span>,
+    line={<span class="st">"color"</span>: <span class="st">"#F472B6"</span>, <span class="st">"width"</span>: <span class="nm">3</span>}
+), secondary_y=<span class="kw">True</span>)
+
+fig.<span class="fn">add_annotation</span>(x=<span class="st">"Jul"</span>, y=<span class="fn">max</span>(delays),
+    text=<span class="st">"Peak summer delays ✈"</span>,
+    arrowcolor=<span class="st">"#FBBF24"</span>, font={<span class="st">"color"</span>: <span class="st">"#FBBF24"</span>})
+
+fig.<span class="fn">update_layout</span>(template=<span class="st">"plotly_dark"</span>, hovermode=<span class="st">"x unified"</span>)
+fig.<span class="fn">write_html</span>(<span class="st">"interactive_delays.html"</span>)</code></pre>
+      </div>
+    </div>
+
+    <!-- ═══ MATPLOTLIB ═══ -->
+    <div class="lesson-panel module-matplotlib" id="lp-m1">
+      <div class="intro-card" style="background:var(--bg1);">
+        <div class="intro-card-bg" style="background:radial-gradient(circle,var(--mplg) 0%,transparent 70%)"></div>
+        <div class="intro-eyebrow">Module 03 — Matplotlib</div>
+        <div class="intro-title">Publication-quality<br><em>static</em> visualizations</div>
+        <div class="intro-desc">Matplotlib is the bedrock of Python visualization. While other libraries build on top of it, understanding Matplotlib directly gives you full control over every pixel of your figures.</div>
+      </div>
+
+      <div class="ctrl-panel">
+        <div class="ctrl-group">
+          <span class="ctrl-label">Plot Type</span>
+          <select class="ctrl-select" id="mplType" onchange="updateMplChart()">
+            <option value="line">Line Plot</option>
+            <option value="bar">Bar Chart</option>
+            <option value="scatter">Scatter Plot</option>
+            <option value="area">Area Chart</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">Style</span>
+          <select class="ctrl-select" id="mplStyle" onchange="updateMplChart()">
+            <option value="default">Default</option>
+            <option value="dark">Dark Grid</option>
+            <option value="minimal">Minimal</option>
+          </select>
+        </div>
+        <button class="run-btn" onclick="updateMplChart()">▶ Render</button>
+      </div>
+
+      <div class="chart-wrap">
+        <div class="chart-topbar">
+          <span class="chart-label" id="mplChartLabel">Automobile Sales (2010–2020) — Line Plot</span>
+          <span class="card-badge" style="background:var(--mplg);color:var(--mpl);">MATPLOTLIB</span>
+        </div>
+        <div class="chart-inner"><canvas id="mplChart"></canvas></div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-bar"><div style="display:flex;align-items:center;gap:8px;"><div class="code-dots"><div class="code-dot" style="background:#FF5F57"></div><div class="code-dot" style="background:#FEBC2E"></div><div class="code-dot" style="background:#28C840"></div></div><span class="code-lang">Python · matplotlib_plots.py</span></div><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+plt.<span class="fn">style.use</span>(<span class="st">'seaborn-v0_8-darkgrid'</span>)
+fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="nm">12</span>, <span class="nm">5</span>))
+
+<span class="cm"># Line plot with confidence interval ──────────────────────────</span>
+ax.<span class="fn">plot</span>(years, sales, <span class="st">'o-'</span>, color=<span class="st">'#F472B6'</span>,
+       linewidth=<span class="nm">2.5</span>, markersize=<span class="nm">8</span>, label=<span class="st">'Sales'</span>)
+ax.<span class="fn">fill_between</span>(years, lower, upper, alpha=<span class="nm">0.15</span>, color=<span class="st">'#F472B6'</span>)
+
+<span class="cm"># Annotations</span>
+ax.<span class="fn">annotate</span>(<span class="st">'COVID dip'</span>,
+    xy=(<span class="nm">2020</span>, sales[<span class="nm">-1</span>]), xytext=(<span class="nm">2018</span>, <span class="nm">68000</span>),
+    arrowprops={<span class="st">'arrowstyle'</span>: <span class="st">'->'</span>, <span class="st">'color'</span>: <span class="st">'gray'</span>},
+    fontsize=<span class="nm">10</span>, color=<span class="st">'gray'</span>)
+
+ax.<span class="fn">set_xlabel</span>(<span class="st">'Year'</span>, fontsize=<span class="nm">12</span>)
+ax.<span class="fn">set_ylabel</span>(<span class="st">'Units Sold'</span>, fontsize=<span class="nm">12</span>)
+ax.<span class="fn">set_title</span>(<span class="st">'Automobile Sales 2010–2020'</span>, fontsize=<span class="nm">16</span>, fontweight=<span class="st">'bold'</span>)
+ax.<span class="fn">legend</span>()
+plt.<span class="fn">tight_layout</span>()
+plt.<span class="fn">savefig</span>(<span class="st">'sales_trend.png'</span>, dpi=<span class="nm">300</span>, bbox_inches=<span class="st">'tight'</span>)</code></pre>
+      </div>
+    </div>
+
+    <!-- ═══ MATPLOTLIB: Subplots ═══ -->
+    <div class="lesson-panel module-matplotlib" id="lp-m2">
+      <div class="intro-card" style="background:var(--bg1);">
+        <div class="intro-card-bg" style="background:radial-gradient(circle,var(--mplg) 0%,transparent 70%)"></div>
+        <div class="intro-eyebrow">Module 03 — Lesson 2</div>
+        <div class="intro-title">Subplots &amp; <em>Figure</em><br>composition</div>
+        <div class="intro-desc">plt.subplots() and GridSpec let you compose complex multi-panel figures. Essential for comparative analysis dashboards and reports.</div>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-topbar"><span class="chart-label">2×2 Subplot Grid — Automobile Dashboard</span><span class="card-badge" style="background:var(--mplg);color:var(--mpl);">MATPLOTLIB</span></div>
+        <div class="chart-inner"><canvas id="mplSubplotChart"></canvas></div>
+      </div>
+      <div class="code-block">
+        <div class="code-bar"><div style="display:flex;align-items:center;gap:8px;"><div class="code-dots"><div class="code-dot" style="background:#FF5F57"></div><div class="code-dot" style="background:#FEBC2E"></div><div class="code-dot" style="background:#28C840"></div></div><span class="code-lang">Python · subplots.py</span></div><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><code>fig, axes = plt.<span class="fn">subplots</span>(<span class="nm">2</span>, <span class="nm">2</span>, figsize=(<span class="nm">14</span>, <span class="nm">10</span>))
+fig.<span class="fn">suptitle</span>(<span class="st">'Automobile Sales Dashboard'</span>, fontsize=<span class="nm">18</span>)
+
+axes[<span class="nm">0</span>,<span class="nm">0</span>].<span class="fn">plot</span>(years, sales)
+axes[<span class="nm">0</span>,<span class="nm">0</span>].<span class="fn">set_title</span>(<span class="st">'Annual Sales'</span>)
+
+axes[<span class="nm">0</span>,<span class="nm">1</span>].<span class="fn">bar</span>(categories, values, color=colors)
+axes[<span class="nm">0</span>,<span class="nm">1</span>].<span class="fn">set_title</span>(<span class="st">'Sales by Category'</span>)
+
+axes[<span class="nm">1</span>,<span class="nm">0</span>].<span class="fn">scatter</span>(price, demand, alpha=<span class="nm">0.6</span>)
+axes[<span class="nm">1</span>,<span class="nm">0</span>].<span class="fn">set_title</span>(<span class="st">'Price vs Demand'</span>)
+
+axes[<span class="nm">1</span>,<span class="nm">1</span>].<span class="fn">pie</span>(market_share, labels=brands, autopct=<span class="st">'%1.1f%%'</span>)
+axes[<span class="nm">1</span>,<span class="nm">1</span>].<span class="fn">set_title</span>(<span class="st">'Market Share'</span>)
+
+plt.<span class="fn">tight_layout</span>()</code></pre>
+      </div>
+    </div>
+
+    <!-- ═══ SEABORN: Distribution ═══ -->
+    <div class="lesson-panel module-seaborn" id="lp-s1">
+      <div class="intro-card" style="background:var(--bg1);">
+        <div class="intro-card-bg" style="background:radial-gradient(circle,var(--snsg) 0%,transparent 70%)"></div>
+        <div class="intro-eyebrow">Module 04 — Seaborn</div>
+        <div class="intro-title">Statistical <em>distributions</em><br>made beautiful</div>
+        <div class="intro-desc">Seaborn builds on Matplotlib to create statistically meaningful, aesthetically refined charts with far less code. Perfect for EDA (exploratory data analysis).</div>
+      </div>
+
+      <div class="ctrl-panel">
+        <div class="ctrl-group">
+          <span class="ctrl-label">Plot Type</span>
+          <select class="ctrl-select" id="snsType" onchange="updateSnsChart()">
+            <option value="hist">Histogram</option>
+            <option value="kde">KDE Plot</option>
+            <option value="box">Box Plot</option>
+            <option value="violin">Violin Plot</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">Dataset</span>
+          <select class="ctrl-select" id="snsData" onchange="updateSnsChart()">
+            <option value="iris">Iris Dataset</option>
+            <option value="tips">Restaurant Tips</option>
+            <option value="flights">Flights Data</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">Bins: <span id="snsBinsVal">20</span></span>
+          <input type="range" class="ctrl-range" id="snsBins" min="5" max="40" value="20" oninput="document.getElementById('snsBinsVal').textContent=this.value;updateSnsChart()">
+        </div>
+        <button class="run-btn" onclick="updateSnsChart()">▶ Plot</button>
+      </div>
+
+      <div class="chart-wrap">
+        <div class="chart-topbar">
+          <span class="chart-label" id="snsChartLabel">Iris — Histogram</span>
+          <span class="card-badge" style="background:var(--snsg);color:var(--sns);">SEABORN</span>
+        </div>
+        <div class="chart-inner"><canvas id="snsChart"></canvas></div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-bar"><div style="display:flex;align-items:center;gap:8px;"><div class="code-dots"><div class="code-dot" style="background:#FF5F57"></div><div class="code-dot" style="background:#FEBC2E"></div><div class="code-dot" style="background:#28C840"></div></div><span class="code-lang">Python · seaborn_dist.py</span></div><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">import</span> seaborn <span class="kw">as</span> sns
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+iris = sns.<span class="fn">load_dataset</span>(<span class="st">'iris'</span>)
+
+<span class="cm"># Histogram with KDE overlay ───────────────────────────────────</span>
+sns.<span class="fn">histplot</span>(data=iris, x=<span class="st">'sepal_length'</span>, hue=<span class="st">'species'</span>,
+             kde=<span class="kw">True</span>, bins=<span class="nm">25</span>, palette=<span class="st">'husl'</span>)
+plt.<span class="fn">title</span>(<span class="st">'Sepal Length Distribution by Species'</span>)
+
+<span class="cm"># Violin plot ──────────────────────────────────────────────────</span>
+fig, axes = plt.<span class="fn">subplots</span>(<span class="nm">1</span>, <span class="nm">2</span>, figsize=(<span class="nm">12</span>, <span class="nm">5</span>))
+sns.<span class="fn">violinplot</span>(data=iris, x=<span class="st">'species'</span>, y=<span class="st">'sepal_length'</span>,
+               palette=<span class="st">'muted'</span>, inner=<span class="st">'quartile'</span>, ax=axes[<span class="nm">0</span>])
+sns.<span class="fn">boxplot</span>(data=iris,    x=<span class="st">'species'</span>, y=<span class="st">'sepal_width'</span>,
+               palette=<span class="st">'Set2'</span>,  notch=<span class="kw">True</span>,            ax=axes[<span class="nm">1</span>])
+
+<span class="cm"># Pair plot ────────────────────────────────────────────────────</span>
+pair_grid = sns.<span class="fn">pairplot</span>(iris, hue=<span class="st">'species'</span>,
+    diag_kind=<span class="st">'kde'</span>, plot_kws={<span class="st">'alpha'</span>: <span class="nm">0.6</span>})</code></pre>
+      </div>
+    </div>
+
+    <!-- ═══ SEABORN: Categorical ═══ -->
+    <div class="lesson-panel module-seaborn" id="lp-s2">
+      <div class="intro-card" style="background:var(--bg1);">
+        <div class="intro-card-bg" style="background:radial-gradient(circle,var(--snsg) 0%,transparent 70%)"></div>
+        <div class="intro-eyebrow">Module 04 — Lesson 2</div>
+        <div class="intro-title"><em>Categorical</em><br>visualization patterns</div>
+        <div class="intro-desc">Seaborn's categorical plots (barplot, stripplot, swarmplot, countplot) reveal patterns across categories with built-in confidence intervals and aggregation.</div>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-topbar"><span class="chart-label">Restaurant Tips — Avg Bill by Day & Smoker Status</span><span class="card-badge" style="background:var(--snsg);color:var(--sns);">SEABORN</span></div>
+        <div class="chart-inner"><canvas id="snsCatChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ═══ SEABORN: Regression ═══ -->
+    <div class="lesson-panel module-seaborn" id="lp-s3">
+      <div class="intro-card" style="background:var(--bg1);">
+        <div class="intro-card-bg" style="background:radial-gradient(circle,var(--snsg) 0%,transparent 70%)"></div>
+        <div class="intro-eyebrow">Module 04 — Lesson 3</div>
+        <div class="intro-title">Regression &amp; <em>correlation</em><br>plots</div>
+        <div class="intro-desc">sns.regplot, lmplot, and heatmap reveal statistical relationships. Correlation heatmaps using sns.heatmap are essential for feature engineering in ML pipelines.</div>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-topbar"><span class="chart-label">Tips Dataset — Tip vs Total Bill (with regression)</span><span class="card-badge" style="background:var(--snsg);color:var(--sns);">SEABORN</span></div>
+        <div class="chart-inner"><canvas id="snsRegChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ═══ FOLIUM: Basic Maps ═══ -->
+    <div class="lesson-panel module-folium" id="lp-f1">
+      <div class="intro-card" style="background:var(--bg1);">
+        <div class="intro-card-bg" style="background:radial-gradient(circle,var(--folg) 0%,transparent 70%)"></div>
+        <div class="intro-eyebrow">Module 05 — Folium</div>
+        <div class="intro-title">Interactive <em>maps</em><br>powered by Leaflet.js</div>
+        <div class="intro-desc">Folium bridges Python data and Leaflet.js maps. Generate fully interactive HTML maps from pandas DataFrames with just a few lines of Python.</div>
+      </div>
+
+      <div class="ctrl-panel">
+        <div class="ctrl-group">
+          <span class="ctrl-label">Tile Layer</span>
+          <select class="ctrl-select" id="mapTile" onchange="updateMap()">
+            <option value="osm">OpenStreetMap</option>
+            <option value="carto">CartoDB Light</option>
+            <option value="dark">CartoDB Dark</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">Location</span>
+          <select class="ctrl-select" id="mapLoc" onchange="updateMap()">
+            <option value="nyc">New York City</option>
+            <option value="lon">London</option>
+            <option value="tok">Tokyo</option>
+            <option value="syd">Sydney</option>
+            <option value="chi">Chicago</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">Zoom: <span id="mapZoomVal">12</span></span>
+          <input type="range" class="ctrl-range" id="mapZoom" min="3" max="17" value="12" oninput="document.getElementById('mapZoomVal').textContent=this.value;updateMap()">
+        </div>
+        <button class="run-btn" onclick="updateMap()">▶ Update Map</button>
+      </div>
+
+      <div class="map-wrap" id="basicMap"></div>
+
+      <div class="code-block">
+        <div class="code-bar"><div style="display:flex;align-items:center;gap:8px;"><div class="code-dots"><div class="code-dot" style="background:#FF5F57"></div><div class="code-dot" style="background:#FEBC2E"></div><div class="code-dot" style="background:#28C840"></div></div><span class="code-lang">Python · folium_maps.py</span></div><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">import</span> folium
+
+<span class="cm"># Basic map ────────────────────────────────────────────────────</span>
+m = folium.<span class="cl">Map</span>(location=[<span class="nm">40.7128</span>, <span class="nm">-74.0060</span>],
+               zoom_start=<span class="nm">12</span>,
+               tiles=<span class="st">'CartoDB positron'</span>)
+
+<span class="cm"># Custom tile providers</span>
+folium.<span class="cl">TileLayer</span>(<span class="st">'CartoDB dark_matter'</span>).<span class="fn">add_to</span>(m)
+folium.<span class="cl">TileLayer</span>(<span class="st">'Stamen Terrain'</span>).<span class="fn">add_to</span>(m)
+folium.<span class="cl">LayerControl</span>().<span class="fn">add_to</span>(m)
+
+<span class="cm"># Add a circle marker</span>
+folium.<span class="cl">CircleMarker</span>(
+    location=[<span class="nm">40.7128</span>, <span class="nm">-74.0060</span>],
+    radius=<span class="nm">8</span>, color=<span class="st">'#FB923C'</span>, fill=<span class="kw">True</span>,
+    popup=folium.<span class="cl">Popup</span>(<span class="st">'&lt;b&gt;NYC&lt;/b&gt;&lt;br&gt;Population: 8.3M'</span>,
+                         max_width=<span class="nm">200</span>)
+).<span class="fn">add_to</span>(m)
+
+m.<span class="fn">save</span>(<span class="st">'nyc_map.html'</span>)</code></pre>
+      </div>
+    </div>
+
+    <!-- ═══ FOLIUM: Markers ═══ -->
+    <div class="lesson-panel module-folium" id="lp-f2">
+      <div class="intro-card" style="background:var(--bg1);">
+        <div class="intro-card-bg" style="background:radial-gradient(circle,var(--folg) 0%,transparent 70%)"></div>
+        <div class="intro-eyebrow">Module 05 — Lesson 2</div>
+        <div class="intro-title">Markers, Clusters<br>&amp; <em>Popups</em></div>
+        <div class="intro-desc">Add rich markers with HTML popups, MarkerClusters for dense data, CircleMarkers sized by value, and FeatureGroups for toggle-able layers.</div>
+      </div>
+      <div class="map-wrap" id="markersMap"></div>
+      <div class="code-block">
+        <div class="code-bar"><div style="display:flex;align-items:center;gap:8px;"><div class="code-dots"><div class="code-dot" style="background:#FF5F57"></div><div class="code-dot" style="background:#FEBC2E"></div><div class="code-dot" style="background:#28C840"></div></div><span class="code-lang">Python · markers.py</span></div><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+        <pre><code><span class="kw">from</span> folium.plugins <span class="kw">import</span> MarkerCluster, HeatMap
+
+<span class="cm"># Marker cluster ───────────────────────────────────────────────</span>
+cluster = <span class="cl">MarkerCluster</span>().<span class="fn">add_to</span>(m)
+
+airports = df[df[<span class="st">'type'</span>] == <span class="st">'large_airport'</span>]
+<span class="kw">for</span> _, row <span class="kw">in</span> airports.<span class="fn">iterrows</span>():
+    popup_html = <span class="st">f"""
+    &lt;b&gt;{row['name']}&lt;/b&gt;&lt;br&gt;
+    IATA: {row['iata_code']}&lt;br&gt;
+    Country: {row['iso_country']}
+    """</span>
+    folium.<span class="cl">Marker</span>(
+        location=[row[<span class="st">'latitude_deg'</span>], row[<span class="st">'longitude_deg'</span>]],
+        popup=folium.<span class="cl">Popup</span>(popup_html, max_width=<span class="nm">250</span>),
+        icon=folium.<span class="cl">Icon</span>(color=<span class="st">'blue'</span>, icon=<span class="st">'plane'</span>, prefix=<span class="st">'fa'</span>)
+    ).<span class="fn">add_to</span>(cluster)
+
+<span class="cm"># Heat map ─────────────────────────────────────────────────────</span>
+heat_data = [[row[<span class="st">'lat'</span>], row[<span class="st">'lon'</span>], row[<span class="st">'weight'</span>]]
+             <span class="kw">for</span> _, row <span class="kw">in</span> df.<span class="fn">iterrows</span>()]
+<span class="cl">HeatMap</span>(heat_data, radius=<span class="nm">15</span>).<span class="fn">add_to</span>(m)</code></pre>
+      </div>
+    </div>
+
+    <!-- ═══ PRACTICE: Quiz ═══ -->
+    <div class="lesson-panel module-practice" id="lp-q1">
+      <div class="intro-card" style="background:var(--bg1);">
+        <div class="intro-card-bg" style="background:radial-gradient(circle,var(--labg) 0%,transparent 70%)"></div>
+        <div class="intro-eyebrow">Practice Labs — Quiz</div>
+        <div class="intro-title">Test your <em>knowledge</em><br>across all modules</div>
+        <div class="intro-desc">Answer questions covering Dash, Plotly, Matplotlib, Seaborn, and Folium. Each correct answer explains the concept in depth.</div>
+      </div>
+
+      <div id="quizContainer"></div>
+    </div>
+
+    <!-- ═══ PRACTICE: Lab ═══ -->
+    <div class="lesson-panel module-practice" id="lp-q2">
+      <div class="intro-card" style="background:var(--bg1);">
+        <div class="intro-card-bg" style="background:radial-gradient(circle,var(--labg) 0%,transparent 70%)"></div>
+        <div class="intro-eyebrow">Practice Labs — Assignment</div>
+        <div class="intro-title">Build the <em>Airline Delay</em><br>Dashboard</div>
+        <div class="intro-desc">Complete the callback function that powers a five-chart airline delay statistics dashboard. Your code will be validated for structure and correctness.</div>
+      </div>
+
+      <div class="dash-preview">
+        <div class="dp-bar"><div class="dp-circles"><div class="dp-circle" style="background:#FF5F57"></div><div class="dp-circle" style="background:#FEBC2E"></div><div class="dp-circle" style="background:#28C840"></div></div><div class="dp-title">✈ Airline Statistics Dashboard — Target Output</div></div>
+        <div class="dp-body" style="grid-template-columns:repeat(3,1fr);">
+          <div class="dp-widget"><div class="dp-wlabel">Year Input</div><input type="range" style="width:100%;margin-top:4px;accent-color:var(--lab)"><div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t2);text-align:center;margin-top:4px;">2019</div></div>
+          <div class="dp-widget"><div class="dp-wlabel">Carrier Delay</div><div class="dp-chart-ph" id="lab1Chart"></div></div>
+          <div class="dp-widget"><div class="dp-wlabel">Weather Delay</div><div class="dp-chart-ph" id="lab2Chart"></div></div>
+          <div class="dp-widget"><div class="dp-wlabel">NAS Delay</div><div class="dp-chart-ph" id="lab3Chart"></div></div>
+          <div class="dp-widget"><div class="dp-wlabel">Security Delay</div><div class="dp-chart-ph" id="lab4Chart"></div></div>
+          <div class="dp-widget"><div class="dp-wlabel">Late Aircraft</div><div class="dp-chart-ph" id="lab5Chart"></div></div>
+        </div>
+      </div>
+
+      <div class="editor-wrap">
+        <div class="editor-bar"><span class="editor-file">📄 callback_solution.py</span><div style="display:flex;gap:8px;"><span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3);border:1px solid var(--b);border-radius:4px;padding:2px 8px;">Python 3.10</span></div></div>
+        <textarea class="editor-textarea" id="labEditor"># Complete the multi-output callback function below
+@app.callback(
+    [Output('carrier-delay', 'figure'),
+     Output('weather-delay', 'figure'),
+     Output('nas-delay',     'figure'),
+     Output('security-delay','figure'),
+     Output('late-ac-delay', 'figure')],
+    [Input('year-input', 'value')]
+)
+def update_all_delay_charts(selected_year):
+    # Step 1: Filter data for selected year
+    # filtered_df = df[df['Year'] == selected_year]
+    
+    # Step 2: Create each figure with px.line or px.bar
+    # carrier_fig = px.line(filtered_df, x='Month', y='CarrierDelay')
+    
+    # Step 3: Return all figures in order
+    pass</textarea>
+        <div style="padding:12px 14px;border-top:1px solid var(--b);display:flex;gap:10px;align-items:center;">
+          <button class="check-btn" onclick="checkLab()">▶ Check Solution</button>
+          <button class="hbtn" onclick="showHint()">💡 Hint</button>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t2)" id="labScore"></span>
+        </div>
+      </div>
+      <div class="feedback-bar" id="labFeedback"></div>
+    </div>
+
+  </div><!-- /content-scroll -->
+</div><!-- /content -->
+
+</div><!-- /body -->
+</div><!-- /shell -->
+
+<div class="toast" id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   PYVIZ LAB — Application Logic (Bug-fixed v2)
+══════════════════════════════════════════════════════════ */
+var S = {
+  mod: 'dash', lesson: 'd1',
+  done: {},
+  total: 14,
+  quizAnswered: {}
+};
+
+var METAS = {
+  d1:{ icon:'📐', title:'Dash App Structure',     sub:'Module 1 · Dash Framework',    mod:'dash'       },
+  d2:{ icon:'🧩', title:'Dash Components',         sub:'Module 1 · Lesson 2',          mod:'dash'       },
+  d3:{ icon:'🔄', title:'Dash Callbacks',           sub:'Module 1 · Lesson 3',          mod:'dash'       },
+  p1:{ icon:'📊', title:'Plotly Chart Types',       sub:'Module 2 · Plotly Express',    mod:'plotly'     },
+  p2:{ icon:'🎮', title:'Interactive Charts',       sub:'Module 2 · Lesson 2',          mod:'plotly'     },
+  m1:{ icon:'📈', title:'Matplotlib Basic Plots',  sub:'Module 3 · Matplotlib',        mod:'matplotlib' },
+  m2:{ icon:'▦',  title:'Subplots & Composition',  sub:'Module 3 · Lesson 2',          mod:'matplotlib' },
+  s1:{ icon:'📉', title:'Distribution Plots',       sub:'Module 4 · Seaborn',           mod:'seaborn'    },
+  s2:{ icon:'🗂', title:'Categorical Plots',        sub:'Module 4 · Lesson 2',          mod:'seaborn'    },
+  s3:{ icon:'📐', title:'Regression Plots',         sub:'Module 4 · Lesson 3',          mod:'seaborn'    },
+  f1:{ icon:'🗺', title:'Folium Basic Maps',        sub:'Module 5 · Folium',            mod:'folium'     },
+  f2:{ icon:'📍', title:'Markers & Popups',         sub:'Module 5 · Lesson 2',          mod:'folium'     },
+  q1:{ icon:'🎯', title:'Quiz: All Modules',        sub:'Practice Labs',                mod:'practice'   },
+  q2:{ icon:'🔬', title:'Lab: Airline Dashboard',  sub:'Practice Labs · Assignment',   mod:'practice'   }
+};
+
+var LESSONS_ORDER = ['d1','d2','d3','p1','p2','m1','m2','s1','s2','s3','f1','f2','q1','q2'];
+var MOD_LESSONS = {
+  dash:['d1','d2','d3'], plotly:['p1','p2'], matplotlib:['m1','m2'],
+  seaborn:['s1','s2','s3'], folium:['f1','f2'], practice:['q1','q2']
+};
+var ACCENT = {
+  dash:'#38BDF8', plotly:'#34D399', matplotlib:'#F472B6',
+  seaborn:'#A78BFA', folium:'#FB923C', practice:'#FBBF24'
+};
+
+// Central chart registry — destroy before recreating to avoid canvas reuse errors
+var CHARTS = {};
+function destroyChart(id) {
+  if (CHARTS[id]) { try { CHARTS[id].destroy(); } catch(e) {} delete CHARTS[id]; }
+}
+
+// ── NAVIGATION ──────────────────────────────────────────────────
+function setModule(mod) {
+  S.mod = mod;
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+  var tab = document.querySelector('[data-m="'+mod+'"]');
+  if (tab) tab.classList.add('active');
+  document.querySelectorAll('.sb-section').forEach(function(s){ s.style.display='none'; });
+  var sb = document.getElementById('sb-'+mod);
+  if (sb) sb.style.display = 'block';
+  var first = MOD_LESSONS[mod][0];
+  setLesson(first, document.querySelector('[data-lesson="'+first+'"]'));
+}
+
+function setLesson(lesson, btn) {
+  S.lesson = lesson;
+  var meta = METAS[lesson];
+  document.querySelectorAll('.lesson-btn').forEach(function(b){ b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.lesson-panel').forEach(function(p){ p.classList.remove('active'); });
+  var panel = document.getElementById('lp-'+lesson);
+  if (panel) panel.classList.add('active');
+  document.getElementById('chIcon').textContent = meta.icon;
+  document.getElementById('chTitle').textContent = meta.title;
+  document.getElementById('chSub').textContent = meta.sub;
+  document.getElementById('mainContent').className = 'content module-' + meta.mod;
+  document.getElementById('appBody').className = 'body module-' + meta.mod;
+  var cs = document.getElementById('contentScroll');
+  if (cs) cs.scrollTop = 0;
+  lazyInit(lesson);
+}
+
+function nextLesson() {
+  markDone();
+  var idx = LESSONS_ORDER.indexOf(S.lesson);
+  if (idx < LESSONS_ORDER.length - 1) {
+    var next = LESSONS_ORDER[idx + 1];
+    var nm = METAS[next];
+    if (nm.mod !== S.mod) setModule(nm.mod);
+    else setLesson(next, document.querySelector('[data-lesson="'+next+'"]'));
+    toast('Next: ' + nm.title, ACCENT[nm.mod]);
+  } else {
+    toast('All lessons complete!', '#FBBF24');
+  }
+}
+
+function markDone() {
+  if (!S.done[S.lesson]) {
+    S.done[S.lesson] = true;
+    var chk = document.getElementById('chk-'+S.lesson);
+    var btn = document.querySelector('[data-lesson="'+S.lesson+'"]');
+    if (chk) { chk.textContent='✓'; chk.style.background='#34D399'; chk.style.borderColor='#34D399'; chk.style.color='#000'; }
+    if (btn) btn.classList.add('done');
+    updateProgress();
+    toast('Marked complete', '#34D399');
+  }
+}
+
+function updateProgress() {
+  var count = Object.keys(S.done).length;
+  var pct = Math.round(count / S.total * 100);
+  var pt = document.getElementById('progText'); if (pt) pt.textContent = count+' / '+S.total+' complete';
+  var tb = document.getElementById('topProgBar'); if (tb) tb.style.width = pct+'%';
+  var st = document.getElementById('sbProgText'); if (st) st.textContent = pct+'%';
+  var sf = document.getElementById('sbProgFill'); if (sf) sf.style.width = pct+'%';
+}
+
+// ── SHARED CHART HELPERS ──────────────────────────────────────
+var FONT = { family:'JetBrains Mono', size:11 };
+var FONT_SM = { family:'JetBrains Mono', size:10 };
+
+function baseOpts(titleText) {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { color:'#9BAAC8', font:FONT } },
+      title:  { display:true, text:titleText, color:'#9BAAC8', font:{ family:'JetBrains Mono', size:12 } }
+    }
+  };
+}
+
+function cartesianScales(xTitle, yTitle, yMin) {
+  var s = {
+    x: { ticks:{color:'#5A6880',font:FONT_SM}, grid:{color:'rgba(255,255,255,0.05)'} },
+    y: { ticks:{color:'#5A6880',font:FONT_SM}, grid:{color:'rgba(255,255,255,0.05)'}, beginAtZero: yMin !== false }
+  };
+  if (xTitle) s.x.title = { display:true, text:xTitle, color:'#5A6880' };
+  if (yTitle) s.y.title = { display:true, text:yTitle, color:'#5A6880' };
+  return s;
+}
+
+function linearXScales(xTitle, yTitle, xMin, xMax) {
+  return {
+    x: { type:'linear', min:xMin, max:xMax, title:{display:!!xTitle,text:xTitle||'',color:'#5A6880'}, ticks:{color:'#5A6880',font:FONT_SM}, grid:{color:'rgba(255,255,255,0.05)'} },
+    y: { title:{display:!!yTitle,text:yTitle||'',color:'#5A6880'}, ticks:{color:'#5A6880',font:FONT_SM}, grid:{color:'rgba(255,255,255,0.05)'}, beginAtZero:true }
+  };
+}
+
+var PIE_COLORS = ['#38BDF8','#34D399','#F472B6','#A78BFA','#FB923C','#FBBF24','#06B6D4','#10B981','#EC4899','#8B5CF6','#F97316','#EAB308'];
+
+// ── DASH PREVIEW BARS ─────────────────────────────────────────
+function initDashPreview() {
+  var el = document.getElementById('dashPreviewChart');
+  if (!el) return;
+  el.innerHTML = '';
+  var vals = [8,12,18,22,17,25,30,22,16,12,20,15];
+  var colors = ['#38BDF8','#34D399','#F472B6','#A78BFA','#FB923C','#FBBF24','#38BDF8','#34D399','#F472B6','#A78BFA','#38BDF8','#34D399'];
+  var maxV = Math.max.apply(null, vals);
+  vals.forEach(function(v, i) {
+    var b = document.createElement('div');
+    b.style.cssText = 'flex:1;height:'+Math.round(v/maxV*95)+'%;background:'+colors[i]+';border-radius:3px 3px 0 0;opacity:0.75;transition:opacity .2s;cursor:pointer;';
+    b.title = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i]+': '+v+' min avg delay';
+    b.onmouseenter = function(){ this.style.opacity='1'; };
+    b.onmouseleave = function(){ this.style.opacity='0.75'; };
+    el.appendChild(b);
+  });
+}
+
+// ── PLOTLY CHARTS ─────────────────────────────────────────────
+// Source data for each dataset
+var PX_DATA = {
+  airline: {
+    title: 'Airline Delays',
+    months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    series: [
+      { label:'Carrier Delay (min)', values:[12,19,8,15,22,18,25,12,19,14,21,16], color:'#38BDF8' },
+      { label:'Weather Delay (min)', values:[5,8,12,6,9,15,8,10,7,11,9,13],       color:'#34D399' }
+    ]
+  },
+  auto: {
+    title: 'Automobile Sales',
+    months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    series: [
+      { label:'Monthly Sales (units)', values:[4500,5200,4800,5500,6000,5800,6200,6500,6800,7200,7000,7500], color:'#F472B6' }
+    ]
+  },
+  revenue: {
+    title: 'Monthly Revenue',
+    months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    series: [
+      { label:'Revenue ($k)', values:[120,145,132,168,155,178,202,185,210,198,225,240], color:'#FBBF24' }
+    ]
+  }
+};
+
+function hexToRgb(hex) {
+  var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return r+','+g+','+b;
+}
+
+function updatePlotlyChart() {
+  var type    = document.getElementById('pxChartType').value;
+  var dataKey = document.getElementById('pxDataset').value;
+  var id      = 'pxChart';
+  destroyChart(id);
+  var canvas  = document.getElementById(id);
+  if (!canvas) return;
+
+  var ds  = PX_DATA[dataKey] || PX_DATA.airline;
+  var cfg, typeLabel;
+
+  if (type === 'line') {
+    typeLabel = 'Line Chart';
+    cfg = {
+      type: 'line',
+      data: {
+        labels: ds.months,
+        datasets: ds.series.map(function(s) {
+          return {
+            label: s.label, data: s.values,
+            borderColor: s.color, backgroundColor: 'rgba('+hexToRgb(s.color)+',0.1)',
+            borderWidth:2.5, tension:0.4, fill:true,
+            pointBackgroundColor:s.color, pointRadius:4, pointHoverRadius:6
+          };
+        })
+      },
+      options: Object.assign(baseOpts(ds.title+' — Line Chart'), { scales: cartesianScales('Month','Value',true) })
+    };
+
+  } else if (type === 'bar') {
+    typeLabel = 'Bar Chart';
+    cfg = {
+      type: 'bar',
+      data: {
+        labels: ds.months,
+        datasets: ds.series.map(function(s) {
+          return {
+            label: s.label, data: s.values,
+            backgroundColor: 'rgba('+hexToRgb(s.color)+',0.75)',
+            borderColor: s.color, borderWidth:1.5, borderRadius:4
+          };
+        })
+      },
+      options: Object.assign(baseOpts(ds.title+' — Bar Chart'), { scales: cartesianScales('Month','Value',true) })
+    };
+
+  } else if (type === 'scatter') {
+    typeLabel = 'Scatter Plot';
+    // Convert each series to {x,y} points — x = month index 1–12
+    var scatterDatasets = ds.series.map(function(s) {
+      return {
+        label: s.label,
+        data: s.values.map(function(v, i){ return { x: i+1, y: v }; }),
+        backgroundColor: 'rgba('+hexToRgb(s.color)+',0.65)',
+        borderColor: s.color, borderWidth:1.5,
+        pointRadius:7, pointHoverRadius:9, showLine:false
+      };
+    });
+    cfg = {
+      type: 'scatter',
+      data: { datasets: scatterDatasets },
+      options: Object.assign(baseOpts(ds.title+' — Scatter Plot'), {
+        scales: {
+          x: {
+            type:'linear', min:0, max:13,
+            title:{display:true,text:'Month (1=Jan)',color:'#5A6880'},
+            ticks:{color:'#5A6880',font:FONT_SM,callback:function(v){ return ['','J','F','M','A','M','J','J','A','S','O','N','D'][v]||''; }},
+            grid:{color:'rgba(255,255,255,0.05)'}
+          },
+          y: { title:{display:true,text:'Value',color:'#5A6880'}, ticks:{color:'#5A6880',font:FONT_SM}, grid:{color:'rgba(255,255,255,0.05)'}, beginAtZero:true }
+        }
+      })
+    };
+
+  } else if (type === 'pie') {
+    typeLabel = 'Pie / Doughnut';
+    // One slice per month, first series only
+    var pieSeries = ds.series[0];
+    cfg = {
+      type: 'doughnut',
+      data: {
+        labels: ds.months,
+        datasets: [{
+          label: pieSeries.label,
+          data: pieSeries.values,
+          backgroundColor: PIE_COLORS.slice(0, ds.months.length),
+          borderColor: '#0E1118', borderWidth:2, hoverOffset:10
+        }]
+      },
+      options: Object.assign(baseOpts(ds.title+' — Pie / Doughnut'), { scales:{} })
+    };
+
+  } else if (type === 'histogram') {
+    typeLabel = 'Histogram';
+    // Build proper frequency bins from the raw values
+    var rawVals = ds.series[0].values;
+    var NUM_BINS = 7;
+    var mn = Math.min.apply(null, rawVals), mx = Math.max.apply(null, rawVals);
+    var binSize = (mx - mn) / NUM_BINS;
+    var counts  = new Array(NUM_BINS).fill(0);
+    rawVals.forEach(function(v) {
+      var b = Math.min(Math.floor((v - mn) / binSize), NUM_BINS-1);
+      counts[b]++;
+    });
+    var binLabels = counts.map(function(_, i) {
+      return Math.round(mn + binSize*i)+'-'+Math.round(mn + binSize*(i+1));
+    });
+    var hColor = ds.series[0].color;
+    cfg = {
+      type: 'bar',
+      data: {
+        labels: binLabels,
+        datasets: [{
+          label: 'Frequency — '+ds.series[0].label,
+          data: counts,
+          backgroundColor: 'rgba('+hexToRgb(hColor)+',0.75)',
+          borderColor: hColor, borderWidth:1.5, borderRadius:3,
+          categoryPercentage:1.0, barPercentage:0.95
+        }]
+      },
+      options: Object.assign(baseOpts(ds.title+' — Histogram'), {
+        scales: cartesianScales('Bin range','Frequency',true)
+      })
+    };
+  }
+
+  CHARTS[id] = new Chart(canvas, cfg);
+  var lbl = document.getElementById('pxChartLabel');
+  if (lbl) lbl.textContent = ds.title + ' — ' + typeLabel;
+}
+
+// ── MATPLOTLIB CHARTS ─────────────────────────────────────────
+function updateMplChart() {
+  var type = document.getElementById('mplType').value;
+  var id   = 'mplChart';
+  destroyChart(id);
+  var canvas = document.getElementById(id);
+  if (!canvas) return;
+
+  var years = ['2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020'];
+  var sales = [45000,52000,48000,55000,60000,58000,62000,65000,68000,72000,70000];
+  var color = '#F472B6';
+  var cfg, typeLabel;
+
+  if (type === 'line') {
+    typeLabel = 'Line Plot';
+    cfg = {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [{ label:'Automobile Sales', data:sales, borderColor:color,
+          backgroundColor:'rgba('+hexToRgb(color)+',0.08)', borderWidth:2.5,
+          tension:0.35, fill:false, pointBackgroundColor:color, pointRadius:5, pointHoverRadius:7 }]
+      },
+      options: Object.assign(baseOpts('Automobile Sales 2010–2020 — Line Plot'),
+        { scales: cartesianScales('Year','Units Sold',false) })
+    };
+
+  } else if (type === 'bar') {
+    typeLabel = 'Bar Chart';
+    // Gradient opacity across bars like matplotlib viridis feel
+    cfg = {
+      type: 'bar',
+      data: {
+        labels: years,
+        datasets: [{ label:'Automobile Sales', data:sales,
+          backgroundColor: years.map(function(_,i){ return 'rgba('+hexToRgb(color)+','+(0.4+i/years.length*0.55)+')'; }),
+          borderColor:color, borderWidth:1.5, borderRadius:5 }]
+      },
+      options: Object.assign(baseOpts('Automobile Sales 2010–2020 — Bar Chart'),
+        { scales: cartesianScales('Year','Units Sold',false) })
+    };
+
+  } else if (type === 'scatter') {
+    typeLabel = 'Scatter Plot';
+    cfg = {
+      type: 'scatter',
+      data: {
+        datasets: [{
+          label:'Automobile Sales',
+          data: sales.map(function(v,i){ return { x:2010+i, y:v }; }),
+          backgroundColor:'rgba('+hexToRgb(color)+',0.65)',
+          borderColor:color, borderWidth:1.5, pointRadius:8, pointHoverRadius:10
+        }]
+      },
+      options: Object.assign(baseOpts('Automobile Sales 2010–2020 — Scatter Plot'), {
+        scales: {
+          x: { type:'linear', min:2009, max:2021, title:{display:true,text:'Year',color:'#5A6880'},
+               ticks:{color:'#5A6880',font:FONT_SM,stepSize:1,callback:function(v){return Number.isInteger(v)?v:'';}},
+               grid:{color:'rgba(255,255,255,0.05)'} },
+          y: { title:{display:true,text:'Units Sold',color:'#5A6880'}, ticks:{color:'#5A6880',font:FONT_SM},
+               grid:{color:'rgba(255,255,255,0.05)'}, beginAtZero:false }
+        }
+      })
+    };
+
+  } else if (type === 'area') {
+    typeLabel = 'Area Chart';
+    cfg = {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [{ label:'Automobile Sales', data:sales, borderColor:color,
+          backgroundColor:'rgba('+hexToRgb(color)+',0.22)', borderWidth:2.5,
+          tension:0.4, fill:true, pointBackgroundColor:color, pointRadius:4, pointHoverRadius:6 }]
+      },
+      options: Object.assign(baseOpts('Automobile Sales 2010–2020 — Area Chart'),
+        { scales: cartesianScales('Year','Units Sold',false) })
+    };
+  }
+
+  CHARTS[id] = new Chart(canvas, cfg);
+  var lbl = document.getElementById('mplChartLabel');
+  if (lbl) lbl.textContent = 'Automobile Sales 2010–2020 — ' + typeLabel;
+}
+
+function initMplSubplot() {
+  var id = 'mplSubplotChart';
+  destroyChart(id);
+  var canvas = document.getElementById(id);
+  if (!canvas) return;
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  CHARTS[id] = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        { label:'Sedan', data:[420,380,440,500,560,520,580,610,570,530,490,450],
+          borderColor:'#F472B6', backgroundColor:'rgba('+hexToRgb('#F472B6')+',0.07)',
+          borderWidth:2.5, tension:0.4, fill:true, pointRadius:4, pointBackgroundColor:'#F472B6' },
+        { label:'SUV',   data:[310,290,330,380,420,400,460,490,440,410,380,350],
+          borderColor:'#38BDF8', backgroundColor:'rgba('+hexToRgb('#38BDF8')+',0.07)',
+          borderWidth:2.5, tension:0.4, fill:true, pointRadius:4, pointBackgroundColor:'#38BDF8' },
+        { label:'Truck', data:[220,200,240,280,310,290,340,360,330,300,270,250],
+          borderColor:'#34D399', backgroundColor:'rgba('+hexToRgb('#34D399')+',0.07)',
+          borderWidth:2.5, tension:0.4, fill:true, pointRadius:4, pointBackgroundColor:'#34D399' }
+      ]
+    },
+    options: Object.assign(baseOpts('Monthly Sales by Vehicle Type — plt.subplots()'),
+      { scales: cartesianScales('Month','Units Sold',false) })
+  });
+}
+
+// ── SEABORN CHARTS ────────────────────────────────────────────
+// Rich data for every dataset × plot-type combination
+var SNS_DB = {
+  iris: {
+    hist: {
+      labels:['4.3','4.7','5.1','5.5','5.9','6.3','6.7','7.1','7.5','7.9'],
+      sepal: [4,8,16,20,22,16,10,5,2,1],
+      petal: [32,10,4,2,8,18,16,10,4,2]
+    },
+    kde: {
+      labels:['4.0','4.5','5.0','5.5','6.0','6.5','7.0','7.5','8.0'],
+      sepal:[0.05,0.18,0.40,0.55,0.52,0.38,0.20,0.08,0.01],
+      petal:[0.40,0.18,0.05,0.08,0.25,0.38,0.28,0.12,0.03]
+    },
+    box: {
+      labels:['Setosa','Versicolor','Virginica'],
+      q1:[4.8,5.6,6.2], median:[5.0,5.9,6.5], q3:[5.2,6.3,6.9],
+      min:[4.3,4.9,4.9], max:[5.8,7.0,7.9]
+    },
+    violin: {
+      labels:['Setosa','Versicolor','Virginica'],
+      lo:[4.3,4.9,4.9], hi:[5.8,7.0,7.9], med:[5.0,5.9,6.5]
+    }
+  },
+  tips: {
+    hist: {
+      labels:['<$10','$10-15','$15-20','$20-25','$25-30','$30-35','$35-40','$40+'],
+      counts:[3,18,48,38,20,11,4,2]
+    },
+    kde: {
+      labels:['$5','$10','$15','$20','$25','$30','$35','$40','$45','$50'],
+      values:[0.01,0.04,0.14,0.22,0.18,0.11,0.07,0.04,0.02,0.01]
+    },
+    box: {
+      labels:['Thu','Fri','Sat','Sun'],
+      q1:[12.5,11.0,13.9,14.1], median:[17.1,15.4,18.5,19.6], q3:[22.3,22.7,26.6,27.1],
+      min:[7.25,5.75,3.07,7.25], max:[43.1,40.2,50.8,48.2]
+    },
+    violin: {
+      labels:['Thu','Fri','Sat','Sun'],
+      lo:[7.25,5.75,3.07,7.25], hi:[43.1,40.2,50.8,48.2], med:[17.1,15.4,18.5,19.6]
+    }
+  },
+  flights: {
+    hist: {
+      labels:['<100','100-120','120-140','140-160','160-180','180-200','200-220','220+'],
+      counts:[2,6,14,22,20,15,8,5]
+    },
+    kde: {
+      labels:['80','100','120','140','160','180','200','220','240'],
+      values:[0.01,0.04,0.12,0.22,0.26,0.18,0.10,0.05,0.02]
+    },
+    box: {
+      labels:['1949','1951','1953','1955','1957','1959'],
+      q1:[110,120,144,174,212,282], median:[120,133,155,190,234,306], q3:[132,150,170,208,260,336],
+      min:[104,114,136,160,199,268], max:[148,170,188,230,288,362]
+    },
+    violin: {
+      labels:['1949','1951','1953','1955','1957','1959'],
+      lo:[104,114,136,160,199,268], hi:[148,170,188,230,288,362], med:[120,133,155,190,234,306]
+    }
+  }
+};
+
+var SNS_COLORS = {
+  iris:    ['#38BDF8','#A78BFA','#34D399'],
+  tips:    ['#A78BFA','#F472B6','#34D399','#FB923C'],
+  flights: ['#FB923C','#FBBF24','#34D399','#38BDF8','#A78BFA','#F472B6']
+};
+var SNS_LABELS = { iris:'Iris Dataset', tips:'Restaurant Tips', flights:'Flights Data' };
+
+function updateSnsChart() {
+  var type    = document.getElementById('snsType').value;
+  var dataKey = document.getElementById('snsData').value;
+  var id      = 'snsChart';
+  destroyChart(id);
+  var canvas  = document.getElementById(id);
+  if (!canvas) return;
+
+  var d       = SNS_DB[dataKey];
+  var cols    = SNS_COLORS[dataKey];
+  var lbl     = SNS_LABELS[dataKey] || dataKey;
+  var typeMap = { hist:'Histogram', kde:'KDE Plot', box:'Box Plot', violin:'Violin Plot' };
+  var title   = lbl + ' — ' + (typeMap[type] || type);
+  var cfg;
+
+  if (type === 'hist') {
+    var hd = d.hist;
+    var datasets;
+    if (dataKey === 'iris') {
+      datasets = [
+        { label:'Sepal Length', data:hd.sepal, backgroundColor:'rgba('+hexToRgb('#38BDF8')+',0.75)', borderColor:'#38BDF8', borderWidth:1.5, borderRadius:3, categoryPercentage:0.85, barPercentage:0.95 },
+        { label:'Petal Length', data:hd.petal, backgroundColor:'rgba('+hexToRgb('#A78BFA')+',0.6)',  borderColor:'#A78BFA', borderWidth:1.5, borderRadius:3, categoryPercentage:0.85, barPercentage:0.95 }
+      ];
+    } else {
+      var c0 = cols[0];
+      datasets = [{ label:lbl+' frequency', data:hd.counts, backgroundColor:'rgba('+hexToRgb(c0)+',0.75)', borderColor:c0, borderWidth:1.5, borderRadius:3, categoryPercentage:1.0, barPercentage:0.95 }];
+    }
+    cfg = {
+      type: 'bar',
+      data: { labels:hd.labels, datasets:datasets },
+      options: Object.assign(baseOpts(title), { scales: cartesianScales('Value bin','Count',true) })
+    };
+
+  } else if (type === 'kde') {
+    var kd = d.kde;
+    var kdDatasets;
+    if (dataKey === 'iris') {
+      kdDatasets = [
+        { label:'Sepal KDE', data:kd.sepal, borderColor:'#38BDF8', backgroundColor:'rgba('+hexToRgb('#38BDF8')+',0.12)', borderWidth:2.5, tension:0.5, fill:true, pointRadius:3, pointBackgroundColor:'#38BDF8' },
+        { label:'Petal KDE', data:kd.petal, borderColor:'#A78BFA', backgroundColor:'rgba('+hexToRgb('#A78BFA')+',0.12)', borderWidth:2.5, tension:0.5, fill:true, pointRadius:3, pointBackgroundColor:'#A78BFA' }
+      ];
+    } else {
+      var kc = cols[0];
+      kdDatasets = [{ label:lbl+' KDE', data:kd.values, borderColor:kc, backgroundColor:'rgba('+hexToRgb(kc)+',0.14)', borderWidth:2.5, tension:0.5, fill:true, pointRadius:3, pointBackgroundColor:kc }];
+    }
+    cfg = {
+      type: 'line',
+      data: { labels:kd.labels, datasets:kdDatasets },
+      options: Object.assign(baseOpts(title), { scales: cartesianScales('Value','Density',true) })
+    };
+
+  } else if (type === 'box') {
+    // Floating bar [Q1, Q3] + median marker bar [med-ε, med+ε]
+    var bd = d.box;
+    cfg = {
+      type: 'bar',
+      data: {
+        labels: bd.labels,
+        datasets: [
+          {
+            label: 'IQR (Q1–Q3)',
+            data: bd.q1.map(function(q1, i){ return [q1, bd.q3[i]]; }),
+            backgroundColor: cols.map(function(c){ return 'rgba('+hexToRgb(c)+',0.6)'; }),
+            borderColor: cols, borderWidth:2, borderSkipped:false, borderRadius:3
+          },
+          {
+            label: 'Median line',
+            data: bd.median.map(function(m){ return [m - 0.12, m + 0.12]; }),
+            backgroundColor: '#FBBF24',
+            borderColor: '#FBBF24', borderWidth:1, borderSkipped:false, barThickness:6
+          }
+        ]
+      },
+      options: Object.assign(baseOpts(title), { scales: cartesianScales('Category','Value',false) })
+    };
+
+  } else if (type === 'violin') {
+    // Full range bar (wide, rounded) + slim median marker = violin approximation
+    var vd = d.violin;
+    cfg = {
+      type: 'bar',
+      data: {
+        labels: vd.labels,
+        datasets: [
+          {
+            label: 'Value range (violin body)',
+            data: vd.lo.map(function(lo, i){ return [lo, vd.hi[i]]; }),
+            backgroundColor: cols.map(function(c){ return 'rgba('+hexToRgb(c)+',0.45)'; }),
+            borderColor: cols, borderWidth:2.5, borderSkipped:false,
+            borderRadius: 28, barPercentage:0.45
+          },
+          {
+            label: 'Median',
+            data: vd.med.map(function(m){ return [m - 0.05, m + 0.05]; }),
+            backgroundColor: '#FBBF24CC',
+            borderColor: '#FBBF24', borderWidth:1, borderSkipped:false, barThickness:4
+          }
+        ]
+      },
+      options: Object.assign(baseOpts(title), { scales: cartesianScales('Category','Value',false) })
+    };
+  }
+
+  CHARTS[id] = new Chart(canvas, cfg);
+  var el = document.getElementById('snsChartLabel');
+  if (el) el.textContent = title;
+}
+
+// Categorical chart (s2) — always bar, two groups (smoker/non-smoker)
+function initSnsCatChart() {
+  var id = 'snsCatChart';
+  destroyChart(id);
+  var canvas = document.getElementById(id);
+  if (!canvas) return;
+  CHARTS[id] = new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels: ['Thursday','Friday','Saturday','Sunday'],
+      datasets: [
+        { label:'Non-Smoker', data:[17.1,15.4,19.7,20.5],
+          backgroundColor:'rgba('+hexToRgb('#38BDF8')+',0.75)', borderColor:'#38BDF8', borderWidth:1.5, borderRadius:4 },
+        { label:'Smoker',     data:[19.2,19.7,21.3,23.9],
+          backgroundColor:'rgba('+hexToRgb('#A78BFA')+',0.75)', borderColor:'#A78BFA', borderWidth:1.5, borderRadius:4 }
+      ]
+    },
+    options: Object.assign(baseOpts('Restaurant Tips — Avg Bill by Day & Smoker Status (sns.catplot)'),
+      { scales: cartesianScales('Day of week','Avg Total Bill ($)',true) })
+  });
+}
+
+// Regression chart (s3) — scatter + computed OLS line
+function initSnsRegChart() {
+  var id = 'snsRegChart';
+  destroyChart(id);
+  var canvas = document.getElementById(id);
+  if (!canvas) return;
+
+  var pts = [
+    [3.07,0.5],[8.77,2.0],[15.42,1.92],[16.99,1.01],[10.34,1.66],
+    [21.01,3.5],[23.68,3.31],[24.59,3.61],[25.89,3.25],[26.88,3.12],
+    [26.15,2.0],[27.55,2.72],[22.49,3.5],[31.27,5.0],[34.30,6.7],
+    [39.42,7.58],[40.55,5.0],[44.30,7.44],[48.17,5.0],[50.81,10.0],
+    [18.43,3.0],[13.13,2.5],[12.74,2.01],[20.65,3.35],[17.92,1.68]
+  ];
+
+  // Compute OLS slope and intercept
+  var n = pts.length, sx=0, sy=0, sxy=0, sxx=0;
+  pts.forEach(function(p){ sx+=p[0]; sy+=p[1]; sxy+=p[0]*p[1]; sxx+=p[0]*p[0]; });
+  var slope = (n*sxy - sx*sy) / (n*sxx - sx*sx);
+  var inter = (sy - slope*sx) / n;
+  var xlo=3, xhi=52;
+
+  CHARTS[id] = new Chart(canvas, {
+    type: 'scatter',
+    data: {
+      datasets: [
+        {
+          label: 'Tip vs Bill (observations)',
+          data: pts.map(function(p){ return { x:p[0], y:p[1] }; }),
+          backgroundColor:'rgba('+hexToRgb('#A78BFA')+',0.65)',
+          borderColor:'#A78BFA', borderWidth:1, pointRadius:6, pointHoverRadius:9
+        },
+        {
+          label: 'OLS Regression line (y='+slope.toFixed(2)+'x+'+inter.toFixed(2)+')',
+          type:  'line',
+          data:  [{ x:xlo, y:slope*xlo+inter }, { x:xhi, y:slope*xhi+inter }],
+          borderColor:'#FBBF24', backgroundColor:'transparent',
+          borderWidth:2.5, pointRadius:0, tension:0
+        }
+      ]
+    },
+    options: Object.assign(baseOpts('Tips Dataset — Tip vs Total Bill with OLS Regression (sns.regplot)'), {
+      scales: {
+        x: { type:'linear', min:0, title:{display:true,text:'Total Bill ($)',color:'#5A6880'},
+             ticks:{color:'#5A6880',font:FONT_SM}, grid:{color:'rgba(255,255,255,0.05)'} },
+        y: { title:{display:true,text:'Tip ($)',color:'#5A6880'}, beginAtZero:true,
+             ticks:{color:'#5A6880',font:FONT_SM}, grid:{color:'rgba(255,255,255,0.05)'} }
+      }
+    })
+  });
+}
+
+// ── MAPS ──────────────────────────────────────────────────────
+var mapInst = null, markersInst = null;
+var MAP_LOCS  = { nyc:[40.7128,-74.006], lon:[51.5074,-0.1278], tok:[35.6762,139.6503], syd:[-33.8688,151.2093], chi:[41.8781,-87.6298] };
+var MAP_TILES = {
+  osm:  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  carto:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+  dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+};
+var MAP_ATTR  = { osm:'© OpenStreetMap contributors', carto:'© OSM contributors © CARTO', dark:'© OSM contributors © CARTO' };
+var MAP_NAMES = { nyc:'New York City', lon:'London', tok:'Tokyo', syd:'Sydney', chi:'Chicago' };
+
+function initMaps() {
+  if (!document.getElementById('basicMap') || !document.getElementById('markersMap')) return;
+
+  if (!mapInst) {
+    mapInst = L.map('basicMap').setView([40.7128,-74.006], 12);
+    L.tileLayer(MAP_TILES.osm, {attribution:MAP_ATTR.osm}).addTo(mapInst);
+    L.marker([40.7128,-74.006]).addTo(mapInst)
+      .bindPopup('<b>New York City</b><br>Lat: 40.7128 · Lng: -74.0060').openPopup();
+  }
+
+  if (!markersInst) {
+    markersInst = L.map('markersMap').setView([40.7128,-74.006], 11);
+    L.tileLayer(MAP_TILES.dark, {attribution:MAP_ATTR.dark}).addTo(markersInst);
+    var pts = [
+      [40.7128,-74.006,  'New York City',     'Population: 8.3M',       '#FB923C'],
+      [40.7580,-73.9855, 'Times Square',       'Busiest intersection',   '#38BDF8'],
+      [40.6892,-74.0445, 'Statue of Liberty',  'Historic landmark',      '#34D399'],
+      [40.7829,-73.9654, 'Central Park',       '843 acres of green',     '#A78BFA'],
+      [40.7061,-74.0087, 'Brooklyn Bridge',    'Completed 1883',         '#FBBF24']
+    ];
+    pts.forEach(function(p) {
+      L.circleMarker([p[0],p[1]], { radius:10, color:p[4], fillColor:p[4], fillOpacity:0.75, weight:2.5 })
+        .addTo(markersInst)
+        .bindPopup('<b>'+p[2]+'</b><br>'+p[3]+'<br><small>'+p[0].toFixed(4)+', '+p[1].toFixed(4)+'</small>');
+    });
+  }
+}
+
+function updateMap() {
+  if (!mapInst) { initMaps(); return; }
+  var tile   = document.getElementById('mapTile').value;
+  var locKey = document.getElementById('mapLoc').value;
+  var zoom   = parseInt(document.getElementById('mapZoom').value) || 12;
+  var center = MAP_LOCS[locKey] || MAP_LOCS.nyc;
+  var name   = MAP_NAMES[locKey] || locKey;
+
+  mapInst.setView(center, zoom);
+  mapInst.eachLayer(function(l){ if (l instanceof L.TileLayer) mapInst.removeLayer(l); });
+  L.tileLayer(MAP_TILES[tile]||MAP_TILES.osm, {attribution:MAP_ATTR[tile]||MAP_ATTR.osm}).addTo(mapInst);
+  mapInst.eachLayer(function(l){
+    if (l instanceof L.Marker) {
+      l.setLatLng(center);
+      l.setPopupContent('<b>'+name+'</b><br>Lat: '+center[0].toFixed(4)+'<br>Lng: '+center[1].toFixed(4));
+    }
+  });
+}
+
+// ── QUIZ ──────────────────────────────────────────────────────
+var QUIZ = [
+  { q:'Which decorator makes a Dash callback reactive?',
+    opts:['@app.route()','@app.callback()','@app.update()','@app.reactive()'], ans:1,
+    exp:'@app.callback() links Input component changes to Output component updates — the core of Dash reactivity.' },
+  { q:'In Plotly Express, which function creates a line chart?',
+    opts:['px.chart()','px.draw()','px.line()','px.plot()'], ans:2,
+    exp:'px.line() creates an interactive line chart. Pass a DataFrame plus x= and y= column names.' },
+  { q:'Which call creates a histogram with a KDE curve overlay in modern Seaborn?',
+    opts:['sns.distplot()','sns.histplot(kde=True)','sns.kdeplot()','sns.density()'], ans:1,
+    exp:'sns.histplot(kde=True) is the recommended approach. distplot() is deprecated since Seaborn 0.11.' },
+  { q:'In Folium, what class creates the base interactive map?',
+    opts:['folium.Map()','folium.Leaflet()','folium.Create()','folium.render()'], ans:0,
+    exp:'folium.Map(location=[lat, lng], zoom_start=12) creates the Leaflet.js-powered map object.' },
+  { q:'What does plt.subplots(2, 2) return?',
+    opts:['A list of 4 axes','A (fig, axes) tuple — axes is a 2×2 ndarray','Two separate figures','Error — use GridSpec instead'], ans:1,
+    exp:'plt.subplots(nrows, ncols) returns (Figure, Axes). With 2×2 the Axes are indexed as axes[row, col].' },
+  { q:'In a Dash callback, Output("graph-id", "figure") specifies what?',
+    opts:['The input trigger','Which property of which component to update','A CSS selector','An error handler'], ans:1,
+    exp:'Output(component_id, component_property) tells Dash which property of which component receives the callback return value.' }
+];
+
+function initQuiz() {
+  var el = document.getElementById('quizContainer');
+  if (!el || el.children.length > 0) return;
+  QUIZ.forEach(function(q, i) {
+    var div = document.createElement('div');
+    div.className = 'quiz-card'; div.id = 'quiz-'+i;
+    var letters = ['A','B','C','D'];
+    div.innerHTML =
+      '<div class="quiz-head">'+
+        '<div class="quiz-q">Q'+(i+1)+'. '+q.q+'</div>'+
+        '<div class="quiz-meta">Question '+(i+1)+' of '+QUIZ.length+' — Python Data Visualization</div>'+
+      '</div>'+
+      '<div class="quiz-body">'+
+        '<div class="options">'+
+          q.opts.map(function(o,j){
+            return '<button class="opt" onclick="answerQuiz('+i+','+j+',this)">'+
+              '<span class="opt-letter">'+letters[j]+'</span>'+o+'</button>';
+          }).join('')+
+        '</div>'+
+        '<div class="feedback-bar" id="qfb-'+i+'"></div>'+
+      '</div>'+
+      '<div class="quiz-footer">'+
+        '<span class="quiz-score" id="qscore-'+i+'">Not answered</span>'+
+        '<button class="hbtn" onclick="showHintQ('+i+')" style="font-size:11px;">💡 Hint</button>'+
+      '</div>';
+    el.appendChild(div);
+  });
+}
+
+function answerQuiz(qi, ai, btn) {
+  if (S.quizAnswered[qi]) return;
+  S.quizAnswered[qi] = true;
+  var q = QUIZ[qi];
+  btn.parentElement.querySelectorAll('.opt').forEach(function(o, j) {
+    o.disabled = true;
+    if (j === q.ans) o.classList.add('correct');
+    else if (j === ai && ai !== q.ans) o.classList.add('wrong');
+  });
+  var correct = ai === q.ans;
+  var fb = document.getElementById('qfb-'+qi);
+  fb.className = 'feedback-bar show '+(correct?'ok':'no');
+  fb.innerHTML = (correct ? '✓ Correct! ' : '✗ Incorrect. ') + q.exp;
+  var sc = document.getElementById('qscore-'+qi);
+  sc.textContent = correct ? '✓ Correct' : '✗ Incorrect — see explanation';
+  sc.style.color  = correct ? '#34D399' : '#F472B6';
+  toast(correct ? '✓ Correct!' : '✗ Not quite — check the explanation', correct ? '#34D399' : '#F472B6');
+}
+
+function showHintQ(qi) { toast('💡 Answer is option '+['A','B','C','D'][QUIZ[qi].ans], '#FBBF24'); }
+
+// ── LAB ──────────────────────────────────────────────────────
+function checkLab() {
+  var code  = document.getElementById('labEditor').value;
+  var fb    = document.getElementById('labFeedback');
+  var score = document.getElementById('labScore');
+  var checks = {
+    hasCallback:    code.includes('@app.callback'),
+    hasMultiOutput: (code.split('Output(').length - 1) >= 5,
+    hasInput:       code.includes('Input('),
+    hasFilter:      (code.includes('selected_year') || code.includes('Year')) && !code.trim().endsWith('pass'),
+    hasFigure:      code.includes('px.') || code.includes('go.Figure'),
+    hasReturn:      code.includes('return') && !code.trim().endsWith('pass')
+  };
+  var names = { hasCallback:'@app.callback decorator', hasMultiOutput:'5 Output() items', hasInput:'Input() for year',
+                hasFilter:'year filtering logic', hasFigure:'px.line/bar figure creation', hasReturn:'return statement' };
+  var passed  = Object.values(checks).filter(Boolean).length;
+  var missing = Object.keys(checks).filter(function(k){ return !checks[k]; }).map(function(k){ return names[k]; });
+  if (passed === 6) {
+    fb.className='feedback-bar show ok';
+    fb.innerHTML='✓ All 6/6 checks passed! Multi-output callback correctly implemented.';
+    score.textContent='6/6 — Perfect'; score.style.color='#34D399';
+    markDone(); toast('Lab complete — perfect!','#34D399');
+  } else {
+    fb.className='feedback-bar show '+(passed>=3?'ok':'no');
+    fb.innerHTML=(passed>=3?'⚡ ':'✗ ')+passed+'/6 passed. Still missing: '+missing.join(', ')+'.';
+    score.textContent=passed+'/6'; score.style.color=passed>=3?'#FBBF24':'#F472B6';
+  }
+}
+
+function showHint() {
+  var hints = [
+    'Step 1: filtered_df = df[df["Year"] == selected_year]',
+    'Step 2: carrier_fig = px.line(filtered_df, x="Month", y="CarrierDelay")',
+    'Step 3: return carrier_fig, weather_fig, nas_fig, security_fig, late_ac_fig'
+  ];
+  toast('💡 '+hints[Math.floor(Math.random()*hints.length)], '#FBBF24');
+}
+
+// ── COMPONENT INTERACTIONS ────────────────────────────────────
+function toggleRadio(el) {
+  el.parentElement.querySelectorAll('.radio-opt').forEach(function(r){ r.classList.remove('sel'); });
+  el.classList.add('sel');
+}
+function toggleCheck(el) {
+  el.classList.toggle('chk');
+  el.textContent = el.classList.contains('chk') ? '✓' : '';
+}
+
+// ── CODE COPY ─────────────────────────────────────────────────
+function copyCode(btn) {
+  var text = btn.closest('.code-block').querySelector('pre').textContent;
+  navigator.clipboard.writeText(text).then(function() {
+    btn.textContent='Copied!'; btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent='Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ── TOAST ─────────────────────────────────────────────────────
+var _toastTimer;
+function toast(msg, color) {
+  var t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.style.borderColor = color || 'rgba(255,255,255,0.12)';
+  t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3200);
+}
+
+// ── LAB PREVIEW BARS ──────────────────────────────────────────
+function initLabCharts() {
+  var cfgs = [
+    { id:'lab1Chart', color:'#38BDF8', vals:[14,18,12,22,16,20,28,18,15,10,19,13] },
+    { id:'lab2Chart', color:'#34D399', vals:[5,8,12,6,9,15,8,10,7,11,9,13] },
+    { id:'lab3Chart', color:'#F472B6', vals:[9,11,8,14,10,12,16,11,9,7,12,9] },
+    { id:'lab4Chart', color:'#A78BFA', vals:[1,1,0,1,2,1,1,2,1,0,1,1] },
+    { id:'lab5Chart', color:'#FB923C', vals:[8,11,7,12,9,13,18,12,10,8,11,8] }
+  ];
+  cfgs.forEach(function(c) {
+    var el = document.getElementById(c.id);
+    if (!el) return;
+    el.innerHTML = '';
+    el.style.cssText = 'display:flex;align-items:flex-end;gap:2px;height:100%;width:100%;';
+    var mx = Math.max.apply(null, c.vals);
+    c.vals.forEach(function(v) {
+      var b = document.createElement('div');
+      b.style.cssText = 'flex:1;height:'+Math.round(v/mx*90)+'%;background:'+c.color+';border-radius:2px 2px 0 0;opacity:0.8;';
+      el.appendChild(b);
+    });
+  });
+}
+
+// ── LAZY INIT — always re-render on every lesson visit ────────
+function lazyInit(lesson) {
+  setTimeout(function() {
+    if (lesson === 'd1') initDashPreview();
+    if (lesson === 'p1') updatePlotlyChart();
+    if (lesson === 'm1') updateMplChart();
+    if (lesson === 'm2') initMplSubplot();
+    if (lesson === 's1') updateSnsChart();
+    if (lesson === 's2') initSnsCatChart();
+    if (lesson === 's3') initSnsRegChart();
+    if (lesson === 'f1' || lesson === 'f2') {
+      initMaps();
+      setTimeout(function() {
+        if (mapInst)     mapInst.invalidateSize();
+        if (markersInst) markersInst.invalidateSize();
+      }, 250);
+    }
+    if (lesson === 'q1') initQuiz();
+    if (lesson === 'q2') initLabCharts();
+  }, 80);
+}
+
+// ── BOOT ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+  setModule('dash');
+  updateProgress();
+});
+
+</script>
+</body>
+</html>
